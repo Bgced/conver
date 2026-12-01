@@ -1,25 +1,27 @@
 // language: TSX, file: components/home/HeroDropzone.tsx, runtime: client.
 // Dropzone hero foto->PDF: nerima gambar, validasi ekstensi/ukuran/jumlah,
-// lalu set pending files + router ke /gambar-ke-pdf (nggak ada upload).
+// langsung imagesToPdfEx (HEIC/AVIF/GIF/BMP ikut ke-handle) + auto unduh
+// di tempat — nggak nge-route ke /gambar-ke-pdf. Kuota & stats tetap dicatat.
 
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Camera } from "lucide-react";
-import { setPendingFiles } from "@/lib/pending";
+import { Camera, Loader2 } from "lucide-react";
+import { consumeQuota, recordFiles } from "@/lib/quota";
 
 const ACCEPT = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".heic", ".heif"];
 const MAX_FILES = 60;
 const MAX_MB = 80;
 
 export function HeroDropzone() {
-  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
 
-  function accept(list: FileList | File[]) {
+  async function accept(list: FileList | File[]) {
+    if (busy) return;
     const arr = Array.from(list);
     if (arr.length === 0) return;
     if (arr.length > MAX_FILES) {
@@ -41,9 +43,40 @@ export function HeroDropzone() {
         return;
       }
     }
+    if (!consumeQuota()) {
+      setErr("Kuota gratis hari ini udah habis. Balik besok atau aktifkan Premium ya.");
+      return;
+    }
     setErr(null);
-    setPendingFiles(arr, "gambar-ke-pdf");
-    router.push("/gambar-ke-pdf");
+    setBusy(true);
+    setProg({ done: 0, total: arr.length });
+    try {
+      const { imagesToPdfEx } = await import("@/lib/convert");
+      const outName =
+        arr.length === 1
+          ? `${arr[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
+          : "foto-ilikepdf.pdf";
+      const out = await imagesToPdfEx(
+        arr,
+        { pageSize: "original", margin: 0, quality: 92 },
+        outName,
+        (done, total) => setProg({ done, total })
+      );
+      const url = URL.createObjectURL(out.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = out.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      recordFiles(arr.length);
+    } catch (e) {
+      setErr(e instanceof Error && e.message ? e.message : "Gagal ngubah foto ke PDF. Coba lagi ya.");
+    } finally {
+      setBusy(false);
+      setProg(null);
+    }
   }
 
   return (
@@ -51,41 +84,52 @@ export function HeroDropzone() {
       <div
         role="button"
         tabIndex={0}
-        aria-label="Pilih foto buat dijadikan PDF"
-        onClick={() => inputRef.current?.click()}
+        aria-label={busy ? "Lagi ngubah foto ke PDF" : "Pilih foto buat dijadikan PDF"}
+        aria-disabled={busy || undefined}
+        onClick={() => !busy && inputRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            inputRef.current?.click();
+            if (!busy) inputRef.current?.click();
           }
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          setDrag(true);
+          if (!busy) setDrag(true);
         }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => {
           e.preventDefault();
           setDrag(false);
-          accept(e.dataTransfer.files);
+          if (!busy) accept(e.dataTransfer.files);
         }}
         className={`group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-[3px] border-dashed px-6 py-8 text-center transition-all hover:-translate-y-1 hover:shadow-2xl ${
-          drag
-            ? "border-amber-300 bg-surface-hi scale-[1.02]"
-            : "border-line bg-surface/80 hover:border-amber-300"
+          busy
+            ? "border-line bg-surface/80"
+            : drag
+              ? "border-amber-300 bg-surface-hi scale-[1.02]"
+              : "border-line bg-surface/80 hover:border-amber-300"
         }`}
       >
         <span
           aria-hidden
           className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-ink bg-amber-400 shadow-lg transition-transform group-hover:rotate-12 group-hover:scale-110"
         >
-          <Camera size={26} aria-hidden color="var(--color-ink)" />
+          {busy ? (
+            <Loader2 size={26} aria-hidden color="var(--color-ink)" className="animate-spin" />
+          ) : (
+            <Camera size={26} aria-hidden color="var(--color-ink)" />
+          )}
         </span>
         <p className="text-lg font-extrabold text-text">
-          Tarik foto ke sini
+          {busy ? "Ngubah foto ke PDF…" : "Tarik foto ke sini"}
         </p>
         <p className="text-sm font-semibold text-muted">
-          atau klik buat pilih dari galeri, JPG/PNG/WebP/HEIC bebas
+          {busy
+            ? prog
+              ? `${prog.done} dari ${prog.total} foto masuk PDF, hasilnya langsung keunduh`
+              : "Bentar ya, lagi diproses"
+            : "atau klik buat pilih dari galeri, JPG/PNG/WebP/HEIC bebas"}
         </p>
         <input
           ref={inputRef}

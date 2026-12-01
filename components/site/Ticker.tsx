@@ -11,7 +11,7 @@ const ITEMS = [
   "File diproses di browser kamu, nggak pernah diunggah",
   "Premium unlimited Rp15.000 / bulan",
   "57 alat konversi lengkap di satu tempat",
-  "Bantuan: WA 081218554350",
+  "Bantuan: Cedric — WA 081218554350",
   "Instagram: @cekaaell",
 ];
 
