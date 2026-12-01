@@ -1,7 +1,8 @@
 // language: TSX, file: components/home/HeroDropzone.tsx, runtime: client.
 // Dropzone hero foto->PDF: nerima gambar, validasi ekstensi/ukuran/jumlah,
-// langsung imagesToPdfEx (HEIC/AVIF/GIF/BMP ikut ke-handle) + auto unduh
-// di tempat — nggak nge-route ke /gambar-ke-pdf. Kuota & stats tetap dicatat.
+// langsung imagesToPdfEx (HEIC/AVIF/GIF/BMP ikut ke-handle) — hasilnya
+// dikasih tombol Unduh biar pengguna yang milih mau download atau nggak
+// (tanpa auto-download, tanpa nge-route ke /gambar-ke-pdf). Kuota & stats tetap dicatat.
 
 "use client";
 
@@ -19,6 +20,7 @@ export function HeroDropzone() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
+  const [result, setResult] = useState<{ url: string; name: string } | null>(null);
 
   async function accept(list: FileList | File[]) {
     if (busy) return;
@@ -48,6 +50,10 @@ export function HeroDropzone() {
       return;
     }
     setErr(null);
+    if (result) {
+      URL.revokeObjectURL(result.url);
+      setResult(null);
+    }
     setBusy(true);
     setProg({ done: 0, total: arr.length });
     try {
@@ -62,14 +68,7 @@ export function HeroDropzone() {
         outName,
         (done, total) => setProg({ done, total })
       );
-      const url = URL.createObjectURL(out.blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = out.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setResult({ url: URL.createObjectURL(out.blob), name: out.name });
       recordFiles(arr.length);
     } catch (e) {
       setErr(e instanceof Error && e.message ? e.message : "Gagal ngubah foto ke PDF. Coba lagi ya.");
@@ -143,6 +142,30 @@ export function HeroDropzone() {
           }}
         />
       </div>
+      {result && !busy && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
+          <p className="text-sm font-bold text-text">
+            PDF siap — {result.name}
+          </p>
+          <a
+            href={result.url}
+            download={result.name}
+            className="rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+          >
+            Unduh PDF
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              URL.revokeObjectURL(result.url);
+              setResult(null);
+            }}
+            className="rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-sm font-bold text-text transition-all hover:-translate-y-0.5"
+          >
+            Buang
+          </button>
+        </div>
+      )}
       {err && (
         <p className="mt-3 rounded-xl border-2 border-danger bg-danger/10 px-3 py-2 text-sm font-bold text-text">
           {err}
