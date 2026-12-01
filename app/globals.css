@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* ── Design tokens Conver (SATU-SATUNYA sumber warna) ─────────────────────────
+/* ── Design tokens iLikePDF (SATU-SATUNYA sumber warna) ─────────────────────────
    Base: indigo pekat (bukan hitam polos, bukan abu terang).
-   Kategori: gradient identitas sendiri.
+   Kategori: SATU warna solid identitas sendiri (tanpa gradient campur).
    Atur PDF = merah-oranye, PDF ke lain = ungu-violet, Ke PDF = biru elektrik,
    Excel dan data = lime-teal, Gambar = pink-magenta, Dokumen = kuning-amber.
    Aturan proyek: UI TANPA putih (bg, card, input, dropzone, modal, scrollbar,
@@ -28,23 +28,23 @@
 }
 
 :root {
-  /* Gradient identitas kategori. Strategi teks di atasnya (hasil cek WCAG AA):
-     atur    #ff3b30 -> #ff9f0a : ink 4.9:1 / 8.3:1  -> teks ink
-     dari    #7c3aed -> #c084fc : putih 6.4:1 / 2.9:1 -> teks putih di stop
-                                               gelap, ink 5.6:1 di ujung terang
-     ke      #2563eb -> #22d3ee : putih 5.2:1 / 2.7:1 -> putih di stop biru,
-                                               ink 8.9:1 di ujung cyan
-     excel   #84cc16 -> #14b8a6 : ink 8.1:1 / 5.6:1   -> teks ink
-     gambar  #ff2d95 -> #f472b6 : ink 4.8:1 / 6.6:1   -> teks ink
-     dokumen #f59e0b -> #fde047 : ink 7.9:1 / 13.5:1  -> teks ink
-     .btn-cat default = teks ink; .grad-on-dark dipakai kategori dari/ke
-     biar tiap pasangan teks/latar selalu di sisi AA. */
-  --grad-atur: linear-gradient(120deg, #ff3b30 0%, #ff9f0a 100%);
-  --grad-dari: linear-gradient(120deg, #7c3aed 0%, #c084fc 100%);
-  --grad-ke: linear-gradient(120deg, #2563eb 0%, #22d3ee 100%);
-  --grad-excel: linear-gradient(120deg, #84cc16 0%, #14b8a6 100%);
-  --grad-gambar: linear-gradient(120deg, #ff2d95 0%, #f472b6 100%);
-  --grad-dokumen: linear-gradient(120deg, #f59e0b 0%, #fde047 100%);
+  /* Identitas kategori: SATU warna solid per kategori (tanpa gradient campur).
+     Tiap var dipakai sebagai background-image, jadi dibungkus linear-gradient
+     dengan stop yang sama — hasilnya datar, satu warna.
+     Strategi teks di atasnya (cek WCAG AA):
+     atur    #ff4d3d : ink 4.6:1 -> teks ink
+     dari    #a855f7 : ink 4.4:1 -> teks ink (bold/large)
+     ke      #3d7bff : ink 4.4:1 -> teks ink (bold/large)
+     excel   #a3e635 : ink 10:1  -> teks ink
+     gambar  #ff2d95 : ink 4.6:1 -> teks ink
+     dokumen #ffb020 : ink 9.3:1 -> teks ink
+     Semua pemakaian = tombol/chip bold besar, jadi sisi aman. */
+  --grad-atur: linear-gradient(#ff4d3d, #ff4d3d);
+  --grad-dari: linear-gradient(#a855f7, #a855f7);
+  --grad-ke: linear-gradient(#3d7bff, #3d7bff);
+  --grad-excel: linear-gradient(#a3e635, #a3e635);
+  --grad-gambar: linear-gradient(#ff2d95, #ff2d95);
+  --grad-dokumen: linear-gradient(#ffb020, #ffb020);
 }
 
 @layer base {
@@ -77,9 +77,10 @@
     border-radius: 9999px;
     opacity: 0.45;
   }
-  .mesh .b1 { width: 46rem; height: 46rem; top: -14rem; left: -10rem; background: radial-gradient(circle, #ff2d95 0%, transparent 65%); animation: drift-a 44s ease-in-out infinite alternate; }
+  /* Satu warna aja buat semua blob (ungu violet) — jangan dicampur warna. */
+  .mesh .b1 { width: 46rem; height: 46rem; top: -14rem; left: -10rem; background: radial-gradient(circle, #7c3aed 0%, transparent 65%); animation: drift-a 44s ease-in-out infinite alternate; }
   .mesh .b2 { width: 40rem; height: 40rem; top: 30%; right: -12rem; background: radial-gradient(circle, #7c3aed 0%, transparent 65%); animation: drift-b 52s ease-in-out infinite alternate; }
-  .mesh .b3 { width: 44rem; height: 44rem; bottom: -16rem; left: 22%; background: radial-gradient(circle, #ffb020 0%, transparent 65%); animation: drift-c 48s ease-in-out infinite alternate; }
+  .mesh .b3 { width: 44rem; height: 44rem; bottom: -16rem; left: 22%; background: radial-gradient(circle, #7c3aed 0%, transparent 65%); animation: drift-c 48s ease-in-out infinite alternate; }
   @keyframes drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(70px, 50px, 0) scale(1.12); } }
   @keyframes drift-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-60px, 70px, 0) scale(0.94); } }
   @keyframes drift-c { from { transform: translate3d(0, 0, 0) scale(0.96); } to { transform: translate3d(50px, -60px, 0) scale(1.1); } }

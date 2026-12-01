@@ -6,6 +6,7 @@
 import type { CatId, ToolEntry } from "./types";
 import { SEO } from "./seo-texts";
 import { IMAGE_ENTRIES } from "./image";
+import { EXTRA_ENTRIES } from "./extra";
 
 /** Kategori BARU per tool legacy (mapping id -> CatId baru). Tool lama dipindah
  *  ke registry tanpa ubah perilakunya; kategori cuma identitas tampilan/SEO. */
@@ -36,10 +37,14 @@ export const CAT_MAP: Record<string, CatId> = {
 };
 
 /** Slug buat generateStaticParams/sitemap: 40 tool legacy (dari modulnya, lazy)
- *  + semua entry Fase 1. */
+ *  + semua entry Fase 1 + 7 tool tambahan (extra). */
 export async function allSlugs(): Promise<string[]> {
   const legacy = await legacyTools();
-  return [...legacy.map((t) => t.id), ...IMAGE_ENTRIES.map((e) => e.id)];
+  return [
+    ...legacy.map((t) => t.id),
+    ...IMAGE_ENTRIES.map((e) => e.id),
+    ...EXTRA_ENTRIES.map((e) => e.id),
+  ];
 }
 
 export function seoOf(id: string) {
@@ -58,6 +63,9 @@ async function legacyTools() {
 export async function loadEntry(id: string): Promise<ToolEntry> {
   const image = IMAGE_ENTRIES.find((e) => e.id === id);
   if (image) return { ...image, seo: seoOf(id), cat: CAT_MAP[image.id] ?? image.cat };
+
+  const extra = EXTRA_ENTRIES.find((e) => e.id === id);
+  if (extra) return { ...extra, seo: seoOf(id), source: "extra" } as ToolEntry & { source: string };
 
   const legacy = await legacyTools();
   const t = legacy.find((x) => x.id === id);
@@ -104,7 +112,7 @@ export interface ToolProps {
   cta: string;
   cancellable?: boolean;
   soon?: boolean;
-  source: "legacy" | "image";
+  source: "legacy" | "image" | "extra";
 }
 
 export async function loadToolProps(id: string): Promise<ToolProps> {
@@ -114,6 +122,10 @@ export async function loadToolProps(id: string): Promise<ToolProps> {
   return {
     ...rest,
     h1: _seo?.h1 ?? e.name,
-    source: IMAGE_ENTRIES.some((x) => x.id === id) ? "image" : "legacy",
+    source: IMAGE_ENTRIES.some((x) => x.id === id)
+      ? "image"
+      : EXTRA_ENTRIES.some((x) => x.id === id)
+        ? "extra"
+        : "legacy",
   };
 }

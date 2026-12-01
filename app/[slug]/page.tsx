@@ -36,7 +36,7 @@ export async function generateMetadata({
         title: seo.title,
         description: seo.description,
         url: `/${slug}`,
-        siteName: "Conver",
+        siteName: "iLikePDF",
         locale: "id_ID",
         type: "website",
       },

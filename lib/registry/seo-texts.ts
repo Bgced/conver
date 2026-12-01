@@ -1,7 +1,7 @@
 // language: TypeScript, file: lib/registry/seo-texts.ts, runtime: server + client.
-// Teks SEO 50 tool Conver (40 legacy + 10 Fase 1). SATU sumber buat <title>,
+// Teks SEO 57 tool iLikePDF (40 legacy + 10 Fase 1 + 7 tool tambahan). SATU sumber buat <title>,
 // meta description, H1, konten body, dan FAQPage JSON-LD. Bahasa Indonesia santai,
-// tanpa merek di title (template nambah '| Conver').
+// tanpa merek di title (template nambah '| iLikePDF').
 import type { SeoText } from "./types";
 
 export const SEO: Record<string, SeoText> = {
@@ -712,6 +712,111 @@ export const SEO: Record<string, SeoText> = {
       { q: "Apakah file saya diunggah ke server?", a: "Tidak. Pemrosesan OCR berjalan di browser kamu, gambar tidak pernah dikirim ke server." },
       { q: "Bahasa apa aja yang bisa dibaca?", a: "Kamu bisa pilih Indonesia aja, Inggris aja, atau keduanya sekaligus, defaultnya Indonesia dan Inggris." },
       { q: "Seberapa akurat hasilnya?", a: "Tergantung kualitas gambar. Tulisan jelas dan kontras tinggi hasilnya paling akurat, foto burem bisa banyak salah baca." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "lindungi-pdf": {
+    title: "Lindungi PDF dengan Password Gratis",
+    description: "Kasih password ke PDF biar cuma orang yang tahu sandinya yang bisa buka. Pilih izin cetak atau salin. Gratis, diproses di browser tanpa upload.",
+    h1: "Lindungi PDF dengan Password",
+    body: [
+      "Dokumen rahasia kayak kontrak, laporan keuangan, atau skripsi sebaiknya dikasih kunci sebelum dibagikan. Tool ini mengenkripsi file PDF kamu dengan password, jadi siapa pun yang belum tahu sandinya nggak akan bisa membukanya. Kamu bisa isi password buka saja, atau sekalian password pemilik buat ngatur izin pembaca.",
+      "Selain password, kamu bisa milih izinnya: boleh semua (cetak, salin, edit), boleh cetak tapi dilarang salin teks, atau mode ketat di mana file cuma bisa dibuka tanpa bisa diapa-apain. Enkripsinya AES-256, prosesnya jalan di browser kamu, file nggak pernah diunggah ke server mana pun.",
+    ],
+    faq: [
+      { q: "File saya diunggah ke server?", a: "Tidak. Enkripsi password berlangsung di browser kamu, file tidak pernah dikirim ke server." },
+      { q: "Kalau passwordnya lupa bisa dibuka lagi?", a: "Nggak bisa. Simpan passwordnya baik-baik, karena nggak ada cara memulihkannya tanpa sandi." },
+      { q: "Password berapa karakter minimal?", a: "Minimal 4 karakter, dan sebaiknya campur huruf, angka, dan simbol biar makin kuat." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "grayscale-pdf": {
+    title: "Grayscale PDF - Ubah Warna jadi Abu-Abu",
+    description: "Ubah seluruh isi PDF jadi abu-abu buat hemat tinta cetak. Atur kualitas dan ketajamannya. Gratis, diproses di browser tanpa upload.",
+    h1: "Ubah PDF Jadi Grayscale",
+    body: [
+      "PDF berwarna boros tinta kalau dicetak banyak halaman. Tool ini mengubah setiap halaman PDF jadi abu-abu: warna-warna diganti dengan tingkat kecerahan yang setara, jadi tampilan dokumen tetap jelas tapi tinta yang keluar jauh lebih sedikit. Cocok buat cetak skripsi, laporan, atau materi kuliah.",
+      "Kamu bisa atur kualitas JPEG dan ketajaman render (72 sampai 144 DPI). Semakin tajam hasilnya, semakin besar ukuran filenya. Prosesnya jalan di browser kamu, file nggak pernah diunggah ke server, dan hasilnya bisa langsung di-download.",
+    ],
+    faq: [
+      { q: "File saya diunggah ke server?", a: "Tidak. Render dan konversinya berlangsung di browser kamu." },
+      { q: "Teks di PDF-nya berubah jadi gambar?", a: "Ya, tiap halaman dirender jadi gambar abu-abu, jadi teks hasilnya nggak bisa disalin lagi tapi tampilannya tetap sama." },
+      { q: "Ketajaman DPI mana yang cocok?", a: "108 DPI buat pemakaian normal, 144 DPI kalau mau hasil lebih tajam, 72 DPI buat file paling ringan." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "heic-ke-pdf": {
+    title: "HEIC ke PDF Online Gratis",
+    description: "Ubah foto HEIC dari iPhone jadi PDF rapi. Pilih ukuran A4 atau ukuran asli, boleh banyak foto sekaligus. Gratis di browser tanpa upload.",
+    h1: "HEIC ke PDF",
+    body: [
+      "Foto dari iPhone biasanya tersimpan format HEIC yang nggak semua aplikasi bisa buka. Kalau mau dikirim ke kantor atau dicetak, ubah dulu jadi PDF. Tool ini mengubah satu atau banyak foto HEIC sekaligus jadi satu PDF, tiap foto jadi satu halaman.",
+      "Pilih ukurannya: A4, Letter, atau ukuran asli foto. Foto yang lebar otomatis dapet halaman landscape, jadi nggak perlu diputar manual. Hasilnya rapi tanpa watermark, prosesnya di browser kamu tanpa upload ke server.",
+    ],
+    faq: [
+      { q: "File saya diunggah ke server?", a: "Tidak. Konversi HEIC ke PDF berlangsung di browser kamu." },
+      { q: "Bisa banyak foto sekaligus?", a: "Bisa, sampai 40 file dalam satu kali jalan, urutannya ngikutin daftar file yang kamu pilih." },
+      { q: "Ukuran halamannya bisa diatur?", a: "Bisa pilih A4, Letter, atau ukuran asli foto, plus margin tipis atau normal." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "svg-ke-pdf": {
+    title: "SVG ke PDF Online Gratis",
+    description: "Ubah file vector SVG jadi PDF yang tetap tajam saat di-zoom atau dicetak. Atur ukuran halamannya. Gratis, diproses di browser.",
+    h1: "SVG ke PDF",
+    body: [
+      "SVG adalah format vector yang biasa dipakai buat logo, ikon, dan ilustrasi. Buat dikirim ke klien atau dicetak, formatnya perlu jadi PDF. Tool ini mengubah file SVG kamu jadi PDF per halaman, hasilnya digambar ulang dua kali lebih besar biar tepinya tetap tajam waktu halaman di-zoom.",
+      "Ukuran halamannya bisa ngikutin ukuran asli SVG, atau kamu tentuin sendiri lebar dan tingginya dalam piksel. Boleh banyak file sekaligus. Semua diproses di browser kamu, file nggak pernah diunggah ke server.",
+    ],
+    faq: [
+      { q: "File saya diunggah ke server?", a: "Tidak. Render SVG ke PDF terjadi di browser kamu." },
+      { q: "Hasilnya bisa di-zoom tanpa buram?", a: "Bisa. SVG dirender ulang 2x, jadi hasilnya tetap tajam buat cetak maupun zoom layar." },
+      { q: "Ukuran halaman diatur gimana?", a: "Isi lebar dan tinggi dalam px, atau biarkan 0 supaya ikut ukuran asli SVG-nya." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "avif-ke-jpg": {
+    title: "AVIF ke JPG Online Gratis",
+    description: "Ubah gambar AVIF jadi JPG yang serbaguna dan gampang dibuka di semua aplikasi. Atur kualitasnya. Gratis, diproses di browser tanpa upload.",
+    h1: "AVIF ke JPG",
+    body: [
+      "AVIF itu ringan dan tajam, tapi belum didukung semua aplikasi. Kalau gambarnya nggak mau buka di Windows atau mau diunggah ke situs yang belum support AVIF, ubah dulu jadi JPG. Tool ini mengkonversi banyak file AVIF sekaligus jadi JPG dengan kualitas yang bisa kamu atur.",
+      "Prosesnya cepat karena jalan di browser kamu, file nggak pernah diunggah ke server. Kualitas JPG-nya bisa dipilih dari 40 sampai 100 — makin tinggi makin tajam, makin besar ukuran filenya.",
+    ],
+    faq: [
+      { q: "File saya diunggah ke server?", a: "Tidak. Konversinya berlangsung di browser kamu." },
+      { q: "Kualitas JPG-nya bisa diatur?", a: "Bisa, slider kualitas 40 sampai 100, defaultnya 85." },
+      { q: "Bisa banyak file sekaligus?", a: "Bisa, boleh pilih banyak AVIF sekaligus dan semua hasilnya bisa di-download satu-satu atau jadi ZIP." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "avif-ke-png": {
+    title: "AVIF ke PNG Online Gratis",
+    description: "Ubah gambar AVIF jadi PNG tanpa kualitas hilang, cocok buat desain dan screenshot. Gratis, diproses di browser tanpa upload.",
+    h1: "AVIF ke PNG",
+    body: [
+      "PNG nyimpan gambar tanpa kualitas hilang dan mendukung transparansi, jadi cocok buat desain, screenshot, atau aset web. Tool ini mengkonversi file AVIF kamu jadi PNG tanpa kompresi lossy — pikselnya diterusin apa adanya.",
+      "Boleh banyak file sekaligus, prosesnya jalan di browser kamu tanpa upload ke server, dan nggak ada watermark. Hasilnya langsung bisa di-download per file atau semua sekaligus jadi ZIP.",
+    ],
+    faq: [
+      { q: "File saya diunggah ke server?", a: "Tidak. Konversinya berlangsung di browser kamu." },
+      { q: "Kualitasnya berkurang?", a: "Nggak. PNG format lossless, jadi nggak ada penurunan kualitas dari sisi kompresi." },
+      { q: "Format AVIF lain yang didukung?", a: "File berekstensi .avif apa pun bisa diproses, asal isinya beneran gambar AVIF." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+  "semua-ke-pdf": {
+    title: "Gabung Semua File jadi PDF - PDF, Foto, Word",
+    description: "Gabung PDF, foto, Word, Markdown, HTML, CSV, Excel jadi satu PDF rapi. Bebas pilih ukuran halaman. Gratis, diproses di browser tanpa upload.",
+    h1: "Semua ke PDF",
+    body: [
+      "Satu proyek biasanya nyimpan campuran file: PDF laporan, foto, dokumen Word, catatan Markdown, tabel CSV, sampai halaman HTML. Tool ini menggabungkan semuanya jadi satu PDF yang rapi dan berurutan, jadi kamu tinggal kirim satu file aja ke siapa pun.",
+      "Urutan halaman ngikutin daftar file yang kamu pilih. PDF asli disalin utuh, gambar dan dokumen diubah jadi halaman baru dengan ukuran A4, Letter, atau ukuran asli. Semua diproses di browser kamu, file nggak pernah diunggah ke server, gratis tanpa watermark.",
+    ],
+    faq: [
+      { q: "File apa aja yang bisa digabung?", a: "PDF, gambar (JPG, PNG, WebP, AVIF, HEIC, SVG), Word (.docx), Markdown, HTML, TXT, CSV, JSON, dan Excel (.xlsx)." },
+      { q: "File saya diunggah ke server?", a: "Tidak. Penggabungan berlangsung di browser kamu." },
+      { q: "Urutannya bisa diatur?", a: "Bisa. Urutan halaman ngikutin urutan file di daftar sebelum tombol ditekan." },
       { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
     ],
   },

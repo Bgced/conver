@@ -3,13 +3,14 @@
 
 import Link from "next/link";
 import { CATS } from "@/lib/registry/cats";
+import { StatsBar } from "./StatsBar";
 
 export function SiteFooter() {
   return (
     <footer className="mt-14 border-t-2 border-line bg-ink/90">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <p className="text-xl font-extrabold text-text">Conver</p>
+          <p className="text-xl font-extrabold text-text">iLikePDF</p>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
             Konverter file serba bisa yang jalan di browser kamu. File nggak
             pernah diunggah ke server, jadi aman buat dokumen sensitif.
@@ -26,7 +27,7 @@ export function SiteFooter() {
                   href={`/#cat-${c.id}`}
                   className="flex items-center gap-1.5 text-muted transition-colors hover:text-text"
                 >
-                  <span aria-hidden>{c.emoji}</span>
+                  <c.icon size={14} aria-hidden />
                   {c.label}
                 </Link>
               </li>
@@ -35,9 +36,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t-2 border-line/70">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
-          Semua proses konversi terjadi di perangkat kamu. Gratis tanpa akun.
-        </p>
+        <StatsBar />
       </div>
     </footer>
   );

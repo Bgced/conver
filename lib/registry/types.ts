@@ -1,5 +1,5 @@
 // language: TypeScript, file: lib/registry/types.ts, runtime: server + browser (registry = metadata)
-// Kontrak SATU registry tool buat seluruh Conver. Entry = data murni; fungsi konversi
+// Kontrak SATU registry tool buat seluruh iLikePDF. Entry = data murni; fungsi konversi
 // di-import LAZY di dalam run() (dynamic import) biar tiap halaman tool cuma narik chunk-nya sendiri.
 
 import type { LucideIcon } from "lucide-react";
@@ -14,7 +14,7 @@ export interface FaqItem {
 
 /** Teks SEO per tool (diisi di lib/registry/seo-texts.ts). */
 export interface SeoText {
-  /** <title>, maksimal ~60 karakter, tanpa merek di akhir (template nambah "| Conver"). */
+  /** <title>, maksimal ~60 karakter, tanpa merek di akhir (template nambah "| iLikePDF"). */
   title: string;
   /** meta description ~150-160 karakter. */
   description: string;
@@ -29,7 +29,7 @@ export interface SeoText {
 export interface OptField {
   key: string;
   label: string;
-  type: "text" | "number" | "range" | "select";
+  type: "text" | "password" | "number" | "range" | "select";
   def: string;
   min?: number;
   max?: number;

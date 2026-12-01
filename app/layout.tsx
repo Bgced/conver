@@ -19,16 +19,16 @@ const SITE = "https://konvecsi.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "Conver, konversi file & foto ke PDF di browser",
-    template: "%s | Conver",
+    default: "iLikePDF, konversi file & foto ke PDF di browser",
+    template: "%s | iLikePDF",
   },
   description:
     "Ubah foto jadi PDF, PDF jadi gambar atau teks, gabung PDF, HEIC ke JPG, Excel ke PDF, dan puluhan konversi lain. Semua jalan di browser kamu sendiri, tanpa upload.",
-  applicationName: "Conver",
+  applicationName: "iLikePDF",
   keywords: ["konversi pdf", "foto ke pdf", "heic ke jpg", "excel ke pdf", "ocr", "tanpa upload"],
   openGraph: {
     type: "website",
-    siteName: "Conver",
+    siteName: "iLikePDF",
     locale: "id_ID",
     url: SITE,
   },

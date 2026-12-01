@@ -9,6 +9,7 @@ import { CATS } from "@/lib/registry/cats";
 import { allSlugs, loadEntry } from "@/lib/registry";
 import { SearchBox, type SearchItem } from "./SearchBox";
 import { HeroDropzone } from "./HeroDropzone";
+import { PremiumSection } from "@/components/site/PremiumSection";
 
 const SOON = ["PPT ke PDF", "PSD ke JPG", "RAW ke JPG", "CAD ke PNG"];
 
@@ -34,9 +35,7 @@ export async function Home() {
           </div>
           <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight text-text sm:text-5xl">
             Ubah file jadi format lain,{" "}
-            <span className="bg-gradient-to-r from-fuchsia-400 via-violet-400 to-amber-300 bg-clip-text text-transparent">
-              tanpa ribet.
-            </span>
+            <span className="text-violet-300">tanpa ribet.</span>
           </h1>
           <p className="mt-4 max-w-lg text-base font-semibold leading-relaxed text-muted">
             Foto ke PDF, PDF ke Word, HEIC ke JPG, Excel ke CSV, dan banyak
@@ -87,7 +86,7 @@ export async function Home() {
       {/* INTRO SEO */}
       <section className="mt-12 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <p className="leading-relaxed text-muted">
-          <strong className="text-text">Conver</strong> adalah konverter file
+          <strong className="text-text">iLikePDF</strong> adalah konverter file
           serba bisa buat kamu yang butuh hasil cepat tanpa repot install aplikasi.
           Dari menggabungkan PDF tugas, mengubah foto iPhone jadi JPG, sampai
           memindahkan data Excel ke JSON, semuanya beres dalam hitungan detik
@@ -112,7 +111,7 @@ export async function Home() {
                 className="grid h-11 w-11 place-items-center rounded-2xl border-2 text-xl"
                 style={{ borderColor: cat.accent, background: "var(--color-surface-hi)" }}
               >
-                {cat.emoji}
+                <cat.icon size={22} aria-hidden />
               </span>
               <div>
                 <h2 className="text-xl font-extrabold text-text">{cat.label}</h2>
@@ -155,6 +154,9 @@ export async function Home() {
           </section>
         );
       })}
+
+      {/* PREMIUM + QRIS */}
+      <PremiumSection />
 
       {/* SEGERA HADIR (jujur: belum ada tombolnya, biar nggak palsu) */}
       <section className="mt-12 rounded-3xl border-2 border-dashed border-line bg-surface/60 p-5 sm:p-6">

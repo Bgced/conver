@@ -4,6 +4,7 @@
 "use client";
 
 import Link from "next/link";
+import { TriangleAlert } from "lucide-react";
 
 export default function ErrorPage({
   error,
@@ -18,8 +19,8 @@ export default function ErrorPage({
         className="card-chunky w-full max-w-md rounded-3xl p-6 text-center"
         style={{ ["--accent" as string]: "#ff6b81" }}
       >
-        <span aria-hidden className="text-4xl">
-          😵
+        <span aria-hidden className="grid place-items-center text-danger">
+          <TriangleAlert size={40} />
         </span>
         <h1 className="mt-3 text-xl font-extrabold text-text">
           Yah, ada yang error.
@@ -31,7 +32,7 @@ export default function ErrorPage({
           <button
             type="button"
             onClick={reset}
-            className="rounded-2xl border-2 border-ink bg-gradient-to-r from-amber-400 to-fuchsia-400 px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+            className="rounded-2xl border-2 border-ink bg-amber-400 px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
           >
             Coba lagi
           </button>

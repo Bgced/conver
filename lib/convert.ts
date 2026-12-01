@@ -278,7 +278,7 @@ export async function mergePdfs(files: File[]): Promise<OutFile> {
     const pages = await out.copyPages(src, src.getPageIndices());
     for (const p of pages) out.addPage(p);
   }
-  return saveOut(out, "gabungan-conver.pdf");
+  return saveOut(out, "gabungan-ilikepdf.pdf");
 }
 
 export async function splitPdf(file: File, spec: string): Promise<OutFile[]> {
@@ -403,7 +403,7 @@ export async function setPdfMetadata(
   if (o.author) doc.setAuthor(o.author);
   if (o.subject) doc.setSubject(o.subject);
   if (o.keywords) doc.setKeywords(o.keywords.split(",").map((k) => k.trim()).filter(Boolean));
-  doc.setProducer("Conver");
+  doc.setProducer("iLikePDF");
   doc.setModificationDate(new Date());
   return saveOut(doc, `${baseName(file.name)}-metadata.pdf`);
 }
@@ -461,7 +461,7 @@ export async function imagesToPdf(files: File[]): Promise<OutFile> {
       return fail(`"${f.name}" bukan gambar JPG/PNG yang valid (bytenya rusak).`);
     }
   }
-  return saveOut(pdf, "gambar-conver.pdf");
+  return saveOut(pdf, "gambar-ilikepdf.pdf");
 }
 
 // ────────────────────────────── html2canvas (teks/konten -> PDF) ──────────────────────────────
@@ -495,7 +495,7 @@ export async function htmlToPdf(outName: string, inner: string): Promise<OutFile
   wrap.innerHTML =
     `<style>${RENDER_CSS}</style>` +
     `<div style="margin:-56px -64px 24px -64px;height:16px;background:#db2777"></div>` +
-    `<div style="margin:0;font-size:11px;font-weight:bold;color:#9d174d;letter-spacing:2px;text-transform:uppercase">Conver</div>` +
+    `<div style="margin:0;font-size:11px;font-weight:bold;color:#9d174d;letter-spacing:2px;text-transform:uppercase">iLikePDF</div>` +
     inner;
   document.body.appendChild(wrap);
   try {
@@ -730,4 +730,349 @@ export async function svgToRaster(files: File[], target: ImageFormat): Promise<O
     }
   }
   return out;
+}
+
+// ────────────────────────────── tool tambahan (paritas fitur) ──────────────────────────────
+// Lindungi PDF (AES-256), grayscale PDF, gambar/HEIC -> PDF, SVG -> PDF, dan
+// "Semua ke PDF" (PDF + gambar + dokumen dijadikan satu PDF).
+// Semua pakai helper di atas (loadDoc/loadLib/blobFrom/drawToBlob/saveOut) biar
+// pesan error & pola nama hasil sama dengan tool lain.
+
+export type PageSizeKey = "original" | "a4" | "letter";
+
+/** Ukuran halaman tetap dalam poin PDF (1pt = 1/72 inci). */
+const PAGE_PT: Record<"a4" | "letter", [number, number]> = {
+  a4: [595.28, 841.89],
+  letter: [612, 792],
+};
+
+/** "a4" | "letter" -> ukuran tetap; selain itu = ukuran asli gambar. */
+export function parsePageSize(raw: string | undefined): PageSizeKey {
+  return raw === "a4" || raw === "letter" ? raw : "original";
+}
+
+/** Margin (px) -> poin PDF, dibatasi 0..120 biar nggak makan seluruh halaman. */
+export function parseMarginPt(raw: string | undefined): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 120 ? n : 0;
+}
+
+/** Opsi DPI (72/108/144) -> faktor skala render pdfjs. */
+export function parseDpiScale(raw: string | undefined): number {
+  const n = Number(raw);
+  return n === 108 ? 1.5 : n === 144 ? 2 : 1;
+}
+
+export interface PageOpts {
+  pageSize: PageSizeKey;
+  /** margin dalam poin */
+  margin: number;
+  /** kualitas JPEG 1..100 */
+  quality: number;
+}
+
+/* --- 1. Lindungi PDF (password, AES-256) --- */
+export async function protectPdf(
+  file: File,
+  o: { open: string; owner: string; perm: string },
+  signal?: AbortSignal,
+): Promise<OutFile> {
+  const open = (o.open ?? "").trim();
+  const owner = (o.owner ?? "").trim();
+  if (!open && !owner)
+    fail("Isi minimal satu password ya: password buka atau password pemilik.");
+  if (open && open.length < 4)
+    fail("Password buka kependekan, minimal 4 karakter.");
+  if (signal?.aborted) fail("Dibatalin deh. Hasil yang udah jadi gak disimpen.");
+
+  let mod: typeof import("@cantoo/pdf-lib");
+  try {
+    mod = await import("@cantoo/pdf-lib");
+  } catch {
+    return fail("Library kunci PDF gagal dimuat. Coba refresh halaman ya.");
+  }
+
+  const ketat = o.perm === "ketat";
+  const tanpaSalin = o.perm !== "penuh";
+  const permissions = {
+    printing: ketat ? (false as const) : ("highResolution" as const),
+    modifying: !ketat,
+    copying: !tanpaSalin,
+    annotating: !ketat,
+    fillingForms: !ketat,
+    contentAccessibility: true,
+    documentAssembly: !ketat,
+  };
+
+  let doc: import("@cantoo/pdf-lib").PDFDocument;
+  try {
+    doc = await mod.PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+  } catch {
+    return fail(`"${file.name}" gagal dibuka. File kemungkinan rusak atau bukan PDF valid.`);
+  }
+
+  doc.encrypt({
+    userPassword: open || undefined,
+    ownerPassword: owner || open || undefined,
+    permissions,
+  });
+  const bytes = await doc.save();
+  return { name: `${baseName(file.name)}-terkunci.pdf`, blob: toBlob(bytes, "application/pdf") };
+}
+
+/* --- 2. Grayscale PDF (render tiap halaman jadi JPEG abu-abu) --- */
+export async function grayscalePdf(
+  file: File,
+  quality: number,
+  scale: number,
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<OutFile> {
+  const { doc, task } = await loadDoc(file);
+  const pdf = await LibPDFDocument.create();
+  const q = Math.min(100, Math.max(1, quality));
+  try {
+    for (let i = 1; i <= doc.numPages; i++) {
+      if (signal?.aborted) fail("Dibatalin deh. Hasil yang udah jadi gak disimpen.");
+      const page = await doc.getPage(i);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) fail("Browser ini nggak nyediain canvas 2d buat render.");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+
+      // Abu-abu: luminance (0.299 R + 0.587 G + 0.114 B), loop per pixel.
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = img.data;
+      for (let p = 0; p < d.length; p += 4) {
+        const g = (0.299 * d[p]! + 0.587 * d[p + 1]! + 0.114 * d[p + 2]!) | 0;
+        d[p] = g;
+        d[p + 1] = g;
+        d[p + 2] = g;
+      }
+      ctx.putImageData(img, 0, 0);
+
+      const blob = await blobFrom(canvas, "image/jpeg", q / 100);
+      const jpg = await pdf.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      const vp1 = page.getViewport({ scale: 1 });
+      const out = pdf.addPage([vp1.width, vp1.height]);
+      out.drawImage(jpg, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+      page.cleanup();
+      onProgress?.(i, doc.numPages);
+    }
+  } finally {
+    await task.destroy();
+  }
+  return saveOut(pdf, `${baseName(file.name)}-grayscale.pdf`);
+}
+
+/* --- 3. Gambar apa pun -> halaman PDF --- */
+
+/** Byte gambar siap di-embed: jpg/png dipakai apa adanya, sisanya di-render ke JPEG. */
+async function rasterForPdf(f: File, quality: number): Promise<{ bytes: Uint8Array; kind: "jpg" | "png" }> {
+  const e = ext(f.name);
+  const raw = new Uint8Array(await f.arrayBuffer());
+  if (e === "jpg" || e === "jpeg") return { bytes: raw, kind: "jpg" };
+  if (e === "png") return { bytes: raw, kind: "png" };
+
+  const q = Math.min(100, Math.max(1, quality)) / 100;
+  if (e === "svg") {
+    const url = URL.createObjectURL(new Blob([await f.text()], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const w = img.naturalWidth || 1200;
+      const h = img.naturalHeight || 1200;
+      const blob = await drawToBlob(img, w, h, "jpg", q);
+      return { bytes: new Uint8Array(await blob.arrayBuffer()), kind: "jpg" };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // HEIC / AVIF / WebP / TIFF / ICO / BMP / GIF: decode lewat modul gambar (lazy).
+  const [{ detectImageKind }, { decodeToBitmap, closeBitmap }] = await Promise.all([
+    import("./image/magic"),
+    import("./image/decode"),
+  ]);
+  const kind = detectImageKind(raw);
+  if (!kind) throw new Error("bukan gambar yang valid");
+  const bmp = await decodeToBitmap({ bytes: raw, kind, source: f, name: f.name });
+  try {
+    const blob = await drawToBlob(bmp, bmp.width, bmp.height, "jpg", q);
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), kind: "jpg" };
+  } finally {
+    closeBitmap(bmp);
+  }
+}
+
+/** Satu file gambar jadi satu halaman PDF (ukuran asli atau A4/Letter + margin). */
+async function addImagePage(pdf: PDFDocument, f: File, o: PageOpts): Promise<void> {
+  let r: { bytes: Uint8Array; kind: "jpg" | "png" };
+  try {
+    r = await rasterForPdf(f, o.quality);
+  } catch (err) {
+    const why = err instanceof Error ? err.message : String(err);
+    return fail(`"${f.name}" gagal dibaca sebagai gambar (${why}).`);
+  }
+  const img = r.kind === "jpg" ? await pdf.embedJpg(r.bytes) : await pdf.embedPng(r.bytes);
+  const iw = img.width;
+  const ih = img.height;
+
+  if (o.pageSize === "original") {
+    const page = pdf.addPage([iw, ih]);
+    page.drawImage(img, { x: 0, y: 0, width: iw, height: ih });
+    return;
+  }
+
+  const [bw, bh] = PAGE_PT[o.pageSize];
+  // Foto lebar otomatis dapat halaman landscape (jadi "diputar" sendiri).
+  const [pw, ph] = iw > ih ? [bh, bw] : [bw, bh];
+  const m = Math.min(o.margin, Math.min(pw, ph) / 4);
+  const scale = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih);
+  const w = iw * scale;
+  const h = ih * scale;
+  const page = pdf.addPage([pw, ph]);
+  page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+}
+
+/** Gambar (termasuk HEIC/AVIF/SVG) -> satu PDF, satu gambar satu halaman. */
+export async function imagesToPdfEx(
+  files: File[],
+  o: PageOpts,
+  outName: string,
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<OutFile> {
+  if (files.length === 0) fail("Belum ada gambar yang dipilih.");
+  const pdf = await LibPDFDocument.create();
+  for (let i = 0; i < files.length; i++) {
+    if (signal?.aborted) fail("Dibatalin deh. Hasil yang udah jadi gak disimpen.");
+    await addImagePage(pdf, files[i]!, o);
+    onProgress?.(i + 1, files.length);
+  }
+  return saveOut(pdf, outName);
+}
+
+/* --- 4. SVG -> PDF (raster tajam, 2x lalu digambar ke halaman) --- */
+export async function svgToPdf(
+  files: File[],
+  o: { width: number; height: number },
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<OutFile> {
+  if (files.length === 0) fail("Belum ada file SVG yang dipilih.");
+  const pdf = await LibPDFDocument.create();
+  const names: string[] = [];
+  for (let i = 0; i < files.length; i++) {
+    if (signal?.aborted) fail("Dibatalin deh. Hasil yang udah jadi gak disimpen.");
+    const f = files[i]!;
+    const url = URL.createObjectURL(new Blob([await f.text()], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const natW = img.naturalWidth || 1200;
+      const natH = img.naturalHeight || 1200;
+      const ratio = natH / natW;
+      let w = o.width > 0 ? o.width : 0;
+      let h = o.height > 0 ? o.height : 0;
+      if (!w && !h) {
+        w = natW;
+        h = natH;
+      } else if (!w) {
+        w = Math.round(h / ratio);
+      } else if (!h) {
+        h = Math.round(w * ratio);
+      }
+      if (w < 8 || h < 8 || w > 8000 || h > 8000) {
+        fail(`Ukuran SVG "${f.name}" di luar batas (8–8000 px).`);
+      }
+      // Render 2x biar tepinya tetap tajam waktu halaman di-zoom.
+      const sc = Math.min(2, 8000 / Math.max(w, h));
+      const blob = await drawToBlob(img, Math.round(w * sc), Math.round(h * sc), "png");
+      const png = await pdf.embedPng(new Uint8Array(await blob.arrayBuffer()));
+      const page = pdf.addPage([w, h]);
+      page.drawImage(png, { x: 0, y: 0, width: w, height: h });
+      names.push(`${baseName(f.name)}.pdf`);
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("di luar batas")) throw err;
+      return fail(`"${f.name}" SVG-nya gagal di-render (format rusak?).`);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    onProgress?.(i + 1, files.length);
+  }
+  return saveOut(pdf, names.length === 1 ? names[0]! : "svg-ilikepdf.pdf");
+}
+
+/* --- 5. Semua ke PDF (PDF + gambar + dokumen jadi satu) --- */
+const IMG_EXTS = new Set([
+  "jpg", "jpeg", "png", "webp", "gif", "bmp", "tiff", "tif", "ico", "avif", "heic", "heif", "svg",
+]);
+
+async function docFileToPdf(f: File): Promise<OutFile> {
+  switch (ext(f.name)) {
+    case "txt":
+      return txtToPdf(f);
+    case "md":
+    case "markdown":
+      return mdToPdf(f);
+    case "html":
+    case "htm":
+      return htmlFileToPdf(f);
+    case "csv":
+      return csvToPdf(f);
+    case "json":
+      return jsonToPdf(f);
+    case "xlsx":
+    case "xls":
+      return xlsxToPdf(f);
+    case "docx":
+      return wordToPdf(f);
+    default:
+      return fail(
+        `"${f.name}" belum didukung. Yang bisa digabung: PDF, gambar, Word (.docx), Markdown, HTML, TXT, CSV, Excel, JSON.`
+      );
+  }
+}
+
+export async function everythingToPdf(
+  files: File[],
+  o: PageOpts,
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<OutFile> {
+  if (files.length === 0) fail("Belum ada file yang dipilih.");
+  const pdf = await LibPDFDocument.create();
+  for (let i = 0; i < files.length; i++) {
+    if (signal?.aborted) fail("Dibatalin deh. Hasil yang udah jadi gak disimpen.");
+    const f = files[i]!;
+    const e = ext(f.name);
+    try {
+      if (e === "pdf") {
+        const src = await loadLib(f, "digabung");
+        const pages = await pdf.copyPages(src, src.getPageIndices());
+        for (const p of pages) pdf.addPage(p);
+      } else if (IMG_EXTS.has(e)) {
+        await addImagePage(pdf, f, o);
+      } else {
+        const out = await docFileToPdf(f);
+        const bytes = new Uint8Array(await out.blob.arrayBuffer());
+        const src = await LibPDFDocument.load(bytes);
+        const pages = await pdf.copyPages(src, src.getPageIndices());
+        for (const p of pages) pdf.addPage(p);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      fail(msg.includes(f.name) ? msg : `"${f.name}" gagal diproses. ${msg}`);
+    }
+    onProgress?.(i + 1, files.length);
+  }
+  return saveOut(pdf, "semua-ilikepdf.pdf");
 }

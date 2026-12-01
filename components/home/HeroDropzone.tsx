@@ -6,6 +6,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Camera } from "lucide-react";
 import { setPendingFiles } from "@/lib/pending";
 
 const ACCEPT = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".heic", ".heif"];
@@ -76,9 +77,9 @@ export function HeroDropzone() {
       >
         <span
           aria-hidden
-          className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-fuchsia-500 to-amber-400 text-2xl shadow-lg transition-transform group-hover:rotate-12 group-hover:scale-110"
+          className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-ink bg-amber-400 shadow-lg transition-transform group-hover:rotate-12 group-hover:scale-110"
         >
-          📸
+          <Camera size={26} aria-hidden color="var(--color-ink)" />
         </span>
         <p className="text-lg font-extrabold text-text">
           Tarik foto ke sini

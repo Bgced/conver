@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Search, X } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
 
 export interface SearchItem {
@@ -40,9 +41,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
         Cari tool konversi
       </label>
       <div className="flex items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-3 shadow-lg focus-within:border-violet-400">
-        <span aria-hidden className="text-lg">
-          🔎
-        </span>
+        <Search size={18} aria-hidden className="shrink-0 text-muted" />
         <input
           id="cari"
           type="search"
@@ -63,7 +62,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
             className="rounded-full border-2 border-line px-2 py-0.5 text-xs font-bold text-muted hover:text-text"
             aria-label="Bersihkan pencarian"
           >
-            ✕
+            <X size={13} aria-hidden />
           </button>
         )}
       </div>
@@ -90,7 +89,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
                         className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 text-base"
                         style={{ borderColor: cat.accent, background: "var(--color-base-deep)" }}
                       >
-                        {cat.emoji}
+                        <cat.icon size={16} aria-hidden />
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-bold text-text">

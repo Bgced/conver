@@ -7,12 +7,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FolderOpen, Package, X } from "lucide-react";
 import type { OutFile } from "@/lib/convert";
 import type { ToolProps } from "@/lib/registry";
 import type { OptField } from "@/lib/registry/types";
 import { catOf } from "@/lib/registry/cats";
 import { runTool } from "@/lib/registry/run";
 import { takePending } from "@/lib/pending";
+import { getQuota, consumeQuota, recordFiles, isPremium, QUOTA_PER_DAY } from "@/lib/quota";
+import { QuotaChip } from "@/components/site/QuotaChip";
 
 const DEFAULT_MAX_FILES = 60;
 const DEFAULT_MAX_MB = 150;
@@ -28,6 +31,9 @@ const MAGIC_OK: Record<string, string[]> = {
   "gambar-ke-base64": ["jpg", "png", "webp", "avif", "bmp", "gif", "tiff", "ico", "heic"],
   "hapus-exif": ["jpg", "png", "webp"],
   "ocr-gambar": ["jpg", "png", "webp", "bmp", "gif", "tiff"],
+  "avif-ke-jpg": ["avif"],
+  "avif-ke-png": ["avif"],
+  "heic-ke-pdf": ["heic"],
 };
 
 const fmtSize = (bytes: number) =>
@@ -155,6 +161,14 @@ function dedupe(list: File[]): File[] {
       }
     }
 
+    // Kuota harian (kayak situs referensi): 25 konversi per hari, reset tiap tanggal ganti.
+    if (!isPremium() && getQuota().left <= 0) {
+      setError(
+        `Kuota hari ini habis (${QUOTA_PER_DAY} konversi). Besok otomatis reset, atau beli Premium di beranda biar unlimited.`
+      );
+      return;
+    }
+
     setStatus("running");
     setError(null);
     setProgress(null);
@@ -181,6 +195,9 @@ function dedupe(list: File[]): File[] {
       urlsRef.current = list.map((f) => URL.createObjectURL(f.blob));
       setStatus("done");
       setProgress({ done: list.length, total: list.length });
+      if (!isPremium()) consumeQuota(1);
+      recordFiles(list.length);
+      window.dispatchEvent(new CustomEvent("conver:quota"));
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setBurst((b) => b + 1);
         window.setTimeout(() => setBurst(0), 1500);
@@ -263,13 +280,16 @@ function dedupe(list: File[]): File[] {
             className="grid h-9 w-9 place-items-center rounded-xl border-2 text-lg"
             style={{ borderColor: cat.accent, background: "var(--color-base-deep)" }}
           >
-            {cat.emoji}
+            <cat.icon size={18} color={cat.accent} aria-hidden />
           </span>
           <span
             className="rounded-full border-2 px-3 py-1 text-xs font-black uppercase tracking-wider"
             style={{ borderColor: cat.accent, color: cat.accent }}
           >
             {cat.label}
+          </span>
+          <span className="ml-auto">
+            <QuotaChip />
           </span>
         </div>
 
@@ -319,7 +339,7 @@ function dedupe(list: File[]): File[] {
               className="grid h-12 w-12 place-items-center rounded-2xl border-2 text-xl transition-transform group-hover:rotate-12 group-hover:scale-110"
               style={{ borderColor: cat.accent, background: `var(${cat.gradVar})` }}
             >
-              📂
+              <FolderOpen size={22} color="var(--color-ink)" aria-hidden />
             </span>
             <p className="font-extrabold text-text">Tarik file ke sini</p>
             <p className="text-xs font-semibold text-muted">
@@ -348,9 +368,7 @@ function dedupe(list: File[]): File[] {
                 key={`${f.name}:${f.size}:${i}`}
                 className="flex items-center gap-3 rounded-xl border-2 border-line bg-surface-hi px-3 py-2"
               >
-                <span aria-hidden className="text-sm">
-                  {cat.emoji}
-                </span>
+                <cat.icon size={14} color={cat.accent} aria-hidden className="shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-text">{f.name}</span>
                   <span className="block text-xs text-muted">{fmtSize(f.size)}</span>
@@ -379,7 +397,7 @@ function dedupe(list: File[]): File[] {
                   className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-danger hover:text-danger"
                   aria-label={`Hapus ${f.name}`}
                 >
-                  ✕
+                  <X size={13} aria-hidden />
                 </button>
               </li>
             ))}
@@ -477,7 +495,7 @@ function dedupe(list: File[]): File[] {
               const angle = (i / 16) * Math.PI * 2 + Math.random() * 0.6;
               const dist = 90 + Math.random() * 130;
               const style = {
-                background: i % 2 ? cat.accent : "#ffb020",
+                background: cat.accent,
                 left: `${45 + Math.random() * 10}%`,
                 top: `${20 + Math.random() * 25}%`,
                 "--cx": `${Math.cos(angle) * dist}px`,
@@ -491,9 +509,9 @@ function dedupe(list: File[]): File[] {
 
         {status === "idle" && results.length === 0 && (
           <div className="mt-4 rounded-2xl border-2 border-dashed border-line bg-base-deep/50 px-4 py-8 text-center">
-            <p className="text-3xl" aria-hidden>
-              {cat.emoji}
-            </p>
+            <span aria-hidden className="grid place-items-center">
+              <cat.icon size={34} color={cat.accent} aria-hidden />
+            </span>
             <p className="mt-2 text-sm font-bold text-muted">
               Hasilnya muncul di sini begitu konversi kelar.
             </p>
@@ -541,7 +559,10 @@ function dedupe(list: File[]): File[] {
                 onClick={() => void downloadAll()}
                 className="mt-3 w-full rounded-2xl border-2 border-line bg-base-deep px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-violet-400"
               >
-                📦 Unduh semua jadi satu ZIP
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Package size={15} aria-hidden />
+                  Unduh semua jadi satu ZIP
+                </span>
               </button>
             )}
           </div>
@@ -590,7 +611,7 @@ function OptControl({
         </span>
       ) : (
         <input
-          type={field.type === "number" ? "number" : "text"}
+          type={field.type === "number" ? "number" : field.type === "password" ? "password" : "text"}
           min={field.min}
           max={field.max}
           value={value}
