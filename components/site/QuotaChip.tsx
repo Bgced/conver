@@ -1,5 +1,5 @@
 // language: TSX, file: components/site/QuotaChip.tsx, runtime: client.
-// Chip sisa kuota konversi hari ini (gaya situs referensi: "25/25").
+// Chip sisa kuota konversi hari ini (blok merah solid, gaya sticker).
 // Data dari lib/quota (localStorage per perangkat). Event "conver:quota" dipancar
 // ToolWorkspace tiap konversi sukses biar chip ini langsung ke-update.
 
@@ -25,18 +25,18 @@ export function QuotaChip() {
   const habis = !unlimited && left <= 0;
   const menipis = !unlimited && !habis && left <= 5;
 
-  const tone = unlimited
-    ? { border: "#a855f7", color: "#a855f7" }
-    : habis
-      ? { border: "#ff4d3d", color: "#ff4d3d" }
-      : menipis
-        ? { border: "#ffb020", color: "#ffb020" }
-        : { border: "#a3e635", color: "#a3e635" };
+  // Satu keluarga merah brand; amber cuma buat status menipis.
+  const bg = habis
+    ? "var(--color-brand-deep)"
+    : menipis
+      ? "var(--color-dokumen)"
+      : "var(--color-brand)";
+  const fg = habis ? "#ffe9ea" : "var(--color-ink)";
 
   return (
     <span
-      className="shrink-0 rounded-full border-2 px-3 py-1 text-xs font-black"
-      style={{ borderColor: tone.border, color: tone.color }}
+      className="shrink-0 rounded-full border-2 border-ink px-3 py-1 text-xs font-black"
+      style={{ background: bg, color: fg }}
       title={
         unlimited
           ? "Premium aktif: kuota harian unlimited"

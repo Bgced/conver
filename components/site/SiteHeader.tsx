@@ -1,51 +1,88 @@
-// language: TSX, file: components/site/SiteHeader.tsx, runtime: server component.
-// Header sticky: logo iLikePDF (sticker solid satu warna) + 6 link kategori (tujuan beneran
-// ke homepage #cat-<id>, sesuai aturan tombol harus punya tujuan).
+// language: TSX, file: components/site/SiteHeader.tsx, runtime: client.
+// Header sticky: logo iLikePDF (sticker solid merah brand) + 6 link kategori
+// (tujuan beneran ke homepage #cat-<id>) + link Premium + chip kuota.
+// Di bawah nav: QuotaBar (kuota + User ID kelihatan tanpa geser, ikut sticky),
+// lalu Ticker (teks berjalan strip merah, nggak ikut sticky biar nggak makan layar).
+// MODE ADMIN: desktop Ctrl+Shift+A, HP/klik: ketuk logo 5x dalam 1.5 detik.
 
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Crown } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
 import { QuotaChip } from "./QuotaChip";
+import { QuotaBar } from "./QuotaBar";
+import { Ticker } from "./Ticker";
+import { AdminPanel } from "./AdminPanel";
 
 export function SiteHeader() {
-  return (
-    <header className="sticky top-0 z-40 border-b-2 border-line bg-base-deep">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="group flex items-center gap-2">
-          <span
-            aria-hidden
-            className="grid h-9 w-9 place-items-center rounded-xl border-2 border-line bg-surface-hi font-black text-text transition-transform group-hover:-rotate-6 group-hover:scale-110"
-          >
-            <span className="text-violet-300">i</span>
-          </span>
-          <span className="text-lg font-extrabold tracking-tight text-text">
-            iLikePDF
-          </span>
-        </Link>
+  const [adminOpen, setAdminOpen] = useState(false);
+  const taps = useRef<number[]>([]);
 
-        <nav className="ml-auto flex items-center gap-1 overflow-x-auto text-sm font-bold">
-          {CATS.map((c) => (
-            <Link
-              key={c.id}
-              href={`/#cat-${c.id}`}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-all hover:border-line hover:bg-surface-hi hover:text-text hover:-translate-y-0.5"
-              title={c.headline}
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.code === "KeyA") {
+        e.preventDefault();
+        setAdminOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Gerakan khusus buat buka Mode Admin di HP: ketuk logo 5x cepat.
+  function logoTap() {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 1500), now];
+    if (taps.current.length >= 5) {
+      taps.current = [];
+      setAdminOpen((v) => !v);
+    }
+  }
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b-2 border-line bg-base-deep">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+          <Link href="/" onClick={logoTap} className="group flex items-center gap-2" title="iLikePDF">
+            <span
+              aria-hidden
+              className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink bg-brand font-black text-ink transition-transform group-hover:-rotate-6 group-hover:scale-110"
+              style={{ boxShadow: "2px 2px 0 var(--color-ink)" }}
             >
-              <c.icon size={15} aria-hidden />
-              <span className="hidden sm:inline">{c.label}</span>
-            </Link>
-          ))}
-          <Link
-            href="/#premium"
-            className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#a855f7] px-2.5 py-1.5 text-[#a855f7] transition-all hover:-translate-y-0.5"
-            title="Beli Premium: kuota harian unlimited"
-          >
-            <Crown size={15} aria-hidden />
-            <span className="hidden sm:inline">Premium</span>
+              i
+            </span>
+            <span className="text-lg font-extrabold tracking-tight text-text">iLikePDF</span>
           </Link>
-          <QuotaChip />
-        </nav>
-      </div>
-    </header>
+
+          <nav className="ml-auto flex items-center gap-1 overflow-x-auto text-sm font-bold">
+            {CATS.map((c) => (
+              <Link
+                key={c.id}
+                href={`/#cat-${c.id}`}
+                className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-all hover:border-line hover:bg-surface-hi hover:text-text hover:-translate-y-0.5"
+                title={c.headline}
+              >
+                <c.icon size={15} aria-hidden />
+                <span className="hidden sm:inline">{c.label}</span>
+              </Link>
+            ))}
+            <Link
+              href="/#premium"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-brand px-2.5 py-1.5 text-brand transition-all hover:-translate-y-0.5"
+              title="Beli Premium: kuota harian unlimited"
+            >
+              <Crown size={15} aria-hidden />
+              <span className="hidden sm:inline">Premium</span>
+            </Link>
+            <QuotaChip />
+          </nav>
+        </div>
+        <QuotaBar />
+      </header>
+      <Ticker />
+      {adminOpen && <AdminPanel onClose={() => setAdminOpen(false)} />}
+    </>
   );
 }

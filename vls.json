@@ -1,0 +1,416 @@
+{
+  "contextName": "bgced",
+  "deployments": [
+    {
+      "url": "conver-h9e86vhm1-bgced.vercel.app",
+      "name": "conver",
+      "state": "QUEUED",
+      "target": "production",
+      "createdAt": 1796134506517,
+      "ready": 1796134506796,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Fix build: buang --turbopack (nge-hang di 'Creating an optimized production build', bikin deploy Vercel Error)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "496913b3a7b3a265553a556a4ee6896837a5baf0",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "githubRepoOwnerType": "User",
+        "githubCommitRepoId": "1478959922",
+        "githubRepoId": "1478959922",
+        "githubRepoVisibility": "public",
+        "githubHost": "github.com",
+        "githubCommitAuthorLogin": "Bgced",
+        "githubCommitVerification": "unverified",
+        "repoPushedAt": "1796134504000",
+        "branchAlias": "conver-git-main-bgced.vercel.app"
+      }
+    },
+    {
+      "url": "conver-gtzi230j8-bgced.vercel.app",
+      "name": "conver",
+      "state": "BUILDING",
+      "target": "production",
+      "createdAt": 1796133988705,
+      "buildingAt": 1796133989963,
+      "ready": 1796133989963,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Rebrand iLikePDF: kuota 25/hari, Premium + QRIS, statistik kunjungan, 7 tool baru (lindungi/grayscale/HEIC-SVG-AVIF-ke-PDF, semua ke PDF), desain tanpa emoji + satu warna per kategori",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "37a10c400758febf30bf0b66a4fca8e60dc71cb3",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "githubRepoOwnerType": "User",
+        "githubCommitRepoId": "1478959922",
+        "githubRepoId": "1478959922",
+        "githubRepoVisibility": "public",
+        "githubHost": "github.com",
+        "githubCommitAuthorLogin": "Bgced",
+        "githubCommitVerification": "unverified",
+        "repoPushedAt": "1796133986000",
+        "branchAlias": "conver-git-main-bgced.vercel.app"
+      }
+    },
+    {
+      "url": "conver-fqxc9nxiq-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "ERROR",
+      "target": "production",
+      "createdAt": 1796121606084,
+      "buildingAt": 1796129252796,
+      "ready": 1796131990257,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Hapus artefak tsc_out.txt",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "eb1a6f756ceb717d0b0e7efc8b7bd596bed8f99b",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent"
+      }
+    },
+    {
+      "url": "conver-kljk1vrwm-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "ERROR",
+      "target": "production",
+      "createdAt": 1796121066332,
+      "buildingAt": 1796126513970,
+      "ready": 1796129251670,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Hapus artefak tsc_out.txt",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "eb1a6f756ceb717d0b0e7efc8b7bd596bed8f99b",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent"
+      }
+    },
+    {
+      "url": "conver-rn5t2hfp2-bgced.vercel.app",
+      "name": "conver",
+      "state": "ERROR",
+      "target": "production",
+      "createdAt": 1796121058019,
+      "buildingAt": 1796123775124,
+      "ready": 1796126512905,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Hapus artefak tsc_out.txt",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "eb1a6f756ceb717d0b0e7efc8b7bd596bed8f99b",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "githubRepoOwnerType": "User",
+        "githubCommitRepoId": "1478959922",
+        "githubRepoId": "1478959922",
+        "githubRepoVisibility": "public",
+        "githubHost": "github.com",
+        "githubCommitAuthorLogin": "Bgced",
+        "githubCommitVerification": "unverified",
+        "repoPushedAt": "1796121055000",
+        "branchAlias": "conver-git-main-bgced.vercel.app"
+      }
+    },
+    {
+      "url": "conver-hi9bu1yot-bgced.vercel.app",
+      "name": "conver",
+      "state": "ERROR",
+      "target": "production",
+      "createdAt": 1796121034643,
+      "buildingAt": 1796121035833,
+      "ready": 1796123773496,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Fase 1 + redesign registry: 50 tool, tema indigo neon tanpa putih, konversi gambar (HEIC/AVIF/OCR/base64/EXIF), fix frame drop (buang mix-blend grain + blur mesh), unit test 60/60",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "87c512443c7a0bd3e2a4851dba7dc8dc88c856a9",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "githubRepoOwnerType": "User",
+        "githubCommitRepoId": "1478959922",
+        "githubRepoId": "1478959922",
+        "githubRepoVisibility": "public",
+        "githubHost": "github.com",
+        "githubCommitAuthorLogin": "Bgced",
+        "githubCommitVerification": "unverified",
+        "repoPushedAt": "1796121032000",
+        "branchAlias": "conver-git-main-bgced.vercel.app"
+      }
+    },
+    {
+      "url": "conver-c6n11fauf-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "READY",
+      "target": "production",
+      "createdAt": 1796115117733,
+      "buildingAt": 1796115166349,
+      "ready": 1796115208508,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Tambah dependency Fase 1 gambar (heic-decode, utif2, jsquash-avif, exifr, tesseract.js, fflate)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "87cf97b6e4761cb6797e30c594b1004e2f984f09",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent",
+        "lambdaRuntimeStats": "{\"nodejs\":2}",
+        "bundler": "turbopack"
+      }
+    },
+    {
+      "url": "conver-ljo4mbqsj-bgced.vercel.app",
+      "name": "conver",
+      "state": "READY",
+      "target": "production",
+      "createdAt": 1796115082636,
+      "buildingAt": 1796115084657,
+      "ready": 1796115165530,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Tambah dependency Fase 1 gambar (heic-decode, utif2, jsquash-avif, exifr, tesseract.js, fflate)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "87cf97b6e4761cb6797e30c594b1004e2f984f09",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "githubRepoOwnerType": "User",
+        "githubCommitRepoId": "1478959922",
+        "githubRepoId": "1478959922",
+        "githubRepoVisibility": "public",
+        "githubHost": "github.com",
+        "githubCommitAuthorLogin": "Bgced",
+        "githubCommitVerification": "unverified",
+        "repoPushedAt": "1796115080000",
+        "branchAlias": "conver-git-main-bgced.vercel.app",
+        "lambdaRuntimeStats": "{\"nodejs\":2}",
+        "bundler": "turbopack"
+      }
+    },
+    {
+      "url": "conver-rl8ow8p8k-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "READY",
+      "target": "production",
+      "createdAt": 1796112743278,
+      "buildingAt": 1796112744773,
+      "ready": 1796112785488,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Upgrade next 15.5.4 -> 15.5.29 (patch advisory, syarat deploy Vercel)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "b4132764d531fec2bf2a28e8027583958f1d5841",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent",
+        "lambdaRuntimeStats": "{\"nodejs\":2}",
+        "bundler": "turbopack"
+      }
+    },
+    {
+      "url": "conver-jzahbe2aa-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "READY",
+      "target": "production",
+      "createdAt": 1796112203571,
+      "buildingAt": 1796112204825,
+      "ready": 1796112259432,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Upgrade next 15.5.4 -> 15.5.29 (patch advisory, syarat deploy Vercel)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "b4132764d531fec2bf2a28e8027583958f1d5841",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent",
+        "lambdaRuntimeStats": "{\"nodejs\":2}",
+        "bundler": "turbopack"
+      }
+    },
+    {
+      "url": "konvecsi-2ajqmc6qg-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "READY",
+      "target": null,
+      "createdAt": 1796112054972,
+      "buildingAt": 1796112065758,
+      "ready": 1796112109848,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Upgrade next 15.5.4 -> 15.5.29 (patch advisory, syarat deploy Vercel)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "b4132764d531fec2bf2a28e8027583958f1d5841",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent",
+        "lambdaRuntimeStats": "{\"nodejs\":2}",
+        "bundler": "turbopack"
+      }
+    },
+    {
+      "url": "konvecsi-j2s497ekb-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "READY",
+      "target": "production",
+      "createdAt": 1796112012238,
+      "buildingAt": 1796112013901,
+      "ready": 1796112064819,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Upgrade next 15.5.4 -> 15.5.29 (patch advisory, syarat deploy Vercel)",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "b4132764d531fec2bf2a28e8027583958f1d5841",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "githubRepoOwnerType": "User",
+        "githubCommitRepoId": "1478959922",
+        "githubRepoId": "1478959922",
+        "githubRepoVisibility": "public",
+        "githubHost": "github.com",
+        "githubCommitAuthorLogin": "Bgced",
+        "githubCommitVerification": "unverified",
+        "repoPushedAt": "1796112010000",
+        "branchAlias": "konvecsi-git-main-bgced.vercel.app",
+        "lambdaRuntimeStats": "{\"nodejs\":2}",
+        "bundler": "turbopack"
+      }
+    },
+    {
+      "url": "konvecsi-fkvcl6yau-bgced.vercel.app",
+      "name": "konvecsi",
+      "state": "ERROR",
+      "target": "production",
+      "createdAt": 1796111454840,
+      "buildingAt": 1796111455734,
+      "ready": 1796111500644,
+      "creator": {
+        "uid": "YsqRO3rlFzyaFqvWZchl5BNE",
+        "username": "bgced"
+      },
+      "meta": {
+        "githubCommitAuthorName": "Bgced",
+        "githubCommitAuthorEmail": "bgced00@gmail.com",
+        "githubCommitMessage": "Conver: konversi file client-side (40 alat) dengan chrome warna berry-amber",
+        "githubCommitOrg": "Bgced",
+        "githubCommitRef": "main",
+        "githubCommitRepo": "conver",
+        "githubCommitSha": "54bbdff5534a420ad94191f7de2e885a39b811a7",
+        "githubDeployment": "1",
+        "githubOrg": "Bgced",
+        "githubRepo": "conver",
+        "gitDirty": "1",
+        "gitRootDirectory": "",
+        "actor": "hermes-agent",
+        "bundler": "turbopack"
+      }
+    }
+  ],
+  "pagination": {
+    "count": 13,
+    "next": null,
+    "prev": 1796134506517
+  }
+}

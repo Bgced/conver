@@ -310,7 +310,7 @@ function dedupe(list: File[]): File[] {
               rows={8}
               spellCheck={false}
               placeholder={tool.textHint}
-              className="w-full resize-y rounded-2xl border-2 border-line bg-base-deep p-4 font-mono text-sm text-text placeholder:text-muted/60 focus:border-violet-400 focus:outline-none"
+              className="w-full resize-y rounded-2xl border-2 border-line bg-base-deep p-4 font-mono text-sm text-text placeholder:text-muted/60 focus:border-brand focus:outline-none"
             />
           </div>
         ) : (
@@ -332,7 +332,7 @@ function dedupe(list: File[]): File[] {
               e.preventDefault();
               void addFiles(e.dataTransfer.files);
             }}
-            className="group mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-[3px] border-dashed border-line bg-base-deep/60 px-5 py-7 text-center transition-all hover:-translate-y-1 hover:border-violet-400"
+            className="group mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-[3px] border-dashed border-line bg-base-deep/60 px-5 py-7 text-center transition-all hover:-translate-y-1 hover:border-brand"
           >
             <span
               aria-hidden
@@ -377,7 +377,7 @@ function dedupe(list: File[]): File[] {
                   type="button"
                   onClick={() => setFiles((prev) => swap(prev, i, i - 1))}
                   disabled={i === 0}
-                  className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-violet-400 hover:text-text disabled:opacity-30"
+                  className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-brand hover:text-text disabled:opacity-30"
                   aria-label={`Naikkan ${f.name}`}
                 >
                   ↑
@@ -386,7 +386,7 @@ function dedupe(list: File[]): File[] {
                   type="button"
                   onClick={() => setFiles((prev) => swap(prev, i, i + 1))}
                   disabled={i === files.length - 1}
-                  className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-violet-400 hover:text-text disabled:opacity-30"
+                  className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-brand hover:text-text disabled:opacity-30"
                   aria-label={`Turunkan ${f.name}`}
                 >
                   ↓
@@ -557,7 +557,7 @@ function dedupe(list: File[]): File[] {
               <button
                 type="button"
                 onClick={() => void downloadAll()}
-                className="mt-3 w-full rounded-2xl border-2 border-line bg-base-deep px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-violet-400"
+                className="mt-3 w-full rounded-2xl border-2 border-line bg-base-deep px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
               >
                 <span className="inline-flex items-center justify-center gap-2">
                   <Package size={15} aria-hidden />
@@ -588,7 +588,7 @@ function OptControl({
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-violet-400 focus:outline-none"
+          className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-brand focus:outline-none"
         >
           {field.options?.map((o) => (
             <option key={o.value} value={o.value}>
@@ -605,7 +605,7 @@ function OptControl({
             step={field.step ?? 1}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full accent-violet-400"
+            className="w-full accent-brand"
           />
           <span className="text-xs font-bold text-muted">{value}</span>
         </span>
@@ -617,7 +617,7 @@ function OptControl({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={field.hint}
-          className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-violet-400 focus:outline-none"
+          className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-brand focus:outline-none"
         />
       )}
       {field.hint && field.type !== "text" && (

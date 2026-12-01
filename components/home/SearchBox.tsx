@@ -40,7 +40,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
       <label htmlFor="cari" className="sr-only">
         Cari tool konversi
       </label>
-      <div className="flex items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-3 shadow-lg focus-within:border-violet-400">
+      <div className="flex items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-3 shadow-lg focus-within:border-brand">
         <Search size={18} aria-hidden className="shrink-0 text-muted" />
         <input
           id="cari"

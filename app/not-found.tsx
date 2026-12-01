@@ -34,7 +34,7 @@ export default function NotFound() {
         </div>
         <Link
           href="/"
-          className="mt-5 inline-block rounded-2xl border-2 border-ink bg-violet-400 px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+          className="mt-5 inline-block rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
         >
           Balik ke beranda
         </Link>

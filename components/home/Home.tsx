@@ -35,7 +35,7 @@ export async function Home() {
           </div>
           <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight text-text sm:text-5xl">
             Ubah file jadi format lain,{" "}
-            <span className="text-violet-300">tanpa ribet.</span>
+            <span className="text-brand">tanpa ribet.</span>
           </h1>
           <p className="mt-4 max-w-lg text-base font-semibold leading-relaxed text-muted">
             Foto ke PDF, PDF ke Word, HEIC ke JPG, Excel ke CSV, dan banyak
@@ -47,7 +47,7 @@ export async function Home() {
           </div>
           <a
             href="#cat-atur"
-            className="mt-4 inline-block rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-violet-400"
+            className="mt-4 inline-block rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
           >
             Jelajahi semua alat ↓
           </a>
