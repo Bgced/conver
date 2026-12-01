@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -14,10 +14,30 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE = "https://konvecsi.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Conver, foto ke PDF & konversi file",
+  metadataBase: new URL(SITE),
+  title: {
+    default: "Conver, konversi file & foto ke PDF di browser",
+    template: "%s | Conver",
+  },
   description:
-    "Ubah foto jadi PDF, PDF jadi gambar atau teks, gabung PDF, dan puluhan konversi lain. File diproses di browser kamu sendiri, tanpa upload.",
+    "Ubah foto jadi PDF, PDF jadi gambar atau teks, gabung PDF, HEIC ke JPG, Excel ke PDF, dan puluhan konversi lain. Semua jalan di browser kamu sendiri, tanpa upload.",
+  applicationName: "Conver",
+  keywords: ["konversi pdf", "foto ke pdf", "heic ke jpg", "excel ke pdf", "ocr", "tanpa upload"],
+  openGraph: {
+    type: "website",
+    siteName: "Conver",
+    locale: "id_ID",
+    url: SITE,
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#151042",
 };
 
 export default function RootLayout({
@@ -27,8 +47,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="font-sans antialiased">
-        {children}
+      <body className="antialiased">
+        {/* mesh blob bergerak pelan: aria-hidden, pointer-events-none, di bawah konten */}
+        <div className="mesh" aria-hidden="true">
+          <span className="blob b1" />
+          <span className="blob b2" />
+          <span className="blob b3" />
+        </div>
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

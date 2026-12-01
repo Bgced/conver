@@ -1,5 +1,5 @@
-import Converter from "@/components/Converter";
+import { Home } from "@/components/home/Home";
 
-export default function Home() {
-  return <Converter />;
+export default function HomePage() {
+  return <Home />;
 }

@@ -1,77 +1,219 @@
 @import "tailwindcss";
 
-/* Palet Conver.
-   Chrome (header/hero/footer/kartu hasil) = SATU gradient identitas berry -> amber:
-   alasan (R-31): identitas produk, hangat, teks putih lolos WCAG AA di semua stop.
-   5 aksen kategori = sistem coding warna fungsional (model iLovePDF).
-   Body = wash saturated + lighting radial + grain: kedalaman ("HD") gantiin pastel datar. */
+/* ── Design tokens Conver (SATU-SATUNYA sumber warna) ─────────────────────────
+   Base: indigo pekat (bukan hitam polos, bukan abu terang).
+   Kategori: gradient identitas sendiri.
+   Atur PDF = merah-oranye, PDF ke lain = ungu-violet, Ke PDF = biru elektrik,
+   Excel dan data = lime-teal, Gambar = pink-magenta, Dokumen = kuning-amber.
+   Aturan proyek: UI TANPA putih (bg, card, input, dropzone, modal, scrollbar,
+   hover, skeleton, 404/500, autofill). Teks terang hanya di atas latar gelap
+   yang kontrasnya kebukti AA; teks di atas aksen terang = --color-ink (sticker). */
 @theme {
-  --color-ink: #111827;
-  --color-muted: #4b5563;
-  --color-line: #e5e7eb;
-  --color-surface: #f6f7f9;
-  --color-atur: #e11d48;   /* Atur PDF */
-  --color-dari: #ea580c;   /* PDF ke format lain */
-  --color-ke: #7c3aed;     /* Format lain ke PDF */
-  --color-lain: #059669;   /* Konversi lain */
-  --color-gambar: #db2777; /* Gambar */
-  --color-danger: #b91c1c;
+  --color-base: #151042;        /* halaman */
+  --color-base-deep: #0f0b33;   /* html / overscroll / scroll track */
+  --color-surface: #1d1657;     /* card */
+  --color-surface-hi: #271d6b;  /* input / dropzone / baris terangkat */
+  --color-line: #4437a8;        /* border netral di atas surface */
+  --color-text: #f4f1ff;        /* teks utama di atas base (14.9:1) */
+  --color-muted: #b6aee0;       /* teks sekunder di atas base (7.4:1) */
+  --color-ink: #140d33;         /* teks sticker di atas aksen terang */
+  --color-danger: #ff6b81;      /* teks error di atas base (6.4:1) */
+  --color-success: #5ef2a0;
+  --color-atur: #ff4d3d;
+  --color-dari: #a855f7;
+  --color-ke: #3d7bff;
+  --color-excel: #a3e635;
+  --color-gambar: #ff2d95;
+  --color-dokumen: #ffb020;
+}
+
+:root {
+  /* Gradient identitas kategori. Strategi teks di atasnya (hasil cek WCAG AA):
+     atur    #ff3b30 -> #ff9f0a : ink 4.9:1 / 8.3:1  -> teks ink
+     dari    #7c3aed -> #c084fc : putih 6.4:1 / 2.9:1 -> teks putih di stop
+                                               gelap, ink 5.6:1 di ujung terang
+     ke      #2563eb -> #22d3ee : putih 5.2:1 / 2.7:1 -> putih di stop biru,
+                                               ink 8.9:1 di ujung cyan
+     excel   #84cc16 -> #14b8a6 : ink 8.1:1 / 5.6:1   -> teks ink
+     gambar  #ff2d95 -> #f472b6 : ink 4.8:1 / 6.6:1   -> teks ink
+     dokumen #f59e0b -> #fde047 : ink 7.9:1 / 13.5:1  -> teks ink
+     .btn-cat default = teks ink; .grad-on-dark dipakai kategori dari/ke
+     biar tiap pasangan teks/latar selalu di sisi AA. */
+  --grad-atur: linear-gradient(120deg, #ff3b30 0%, #ff9f0a 100%);
+  --grad-dari: linear-gradient(120deg, #7c3aed 0%, #c084fc 100%);
+  --grad-ke: linear-gradient(120deg, #2563eb 0%, #22d3ee 100%);
+  --grad-excel: linear-gradient(120deg, #84cc16 0%, #14b8a6 100%);
+  --grad-gambar: linear-gradient(120deg, #ff2d95 0%, #f472b6 100%);
+  --grad-dokumen: linear-gradient(120deg, #f59e0b 0%, #fde047 100%);
 }
 
 @layer base {
-  body {
-    /* lighting: dua radial lembut (cahaya kedalaman, bukan orb dekoratif) + wash 5 stop pekat */
-    background:
-      radial-gradient(130% 95% at 12% -5%, rgba(225, 29, 72, 0.16), transparent 55%),
-      radial-gradient(110% 85% at 92% 105%, rgba(124, 58, 237, 0.15), transparent 52%),
-      linear-gradient(160deg, #ffd4dd 0%, #ffdcae 24%, #fbcdf4 50%, #dfd2fe 76%, #c3f3de 100%);
-    background-attachment: fixed;
-    color: var(--color-ink);
+  html {
+    background-color: var(--color-base-deep);
+    color-scheme: dark; /* dropdown select, date picker, scrollbar: mode gelap */
+    overscroll-behavior-y: none;
   }
 
-  /* grain halus satu layer di atas viewport: tekstur permukaan biar nggak datar.
-    Alasan (R-31/R-07): user minta "warna HD, masih polos", grain = kedalaman, bukan pattern grid/titik. */
+  body {
+    background-color: var(--color-base);
+    color: var(--color-text);
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+  }
+
+  /* Mesh blob: lapisan tetap, cuma animasi transform (di-composite GPU),
+     pelan 44-52s. Otomatis mati di prefers-reduced-motion (aturan paling bawah). */
+  .mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  /* FPS-safe: tanpa filter blur (blur 70px di elemen gede itu repaint tiap frame,
+     ini biang frame drop) dan tanpa will-change; radial-gradient udah soft sendiri,
+     animasi transform murni di kompositor GPU. */
+  .mesh .blob {
+    position: absolute;
+    border-radius: 9999px;
+    opacity: 0.45;
+  }
+  .mesh .b1 { width: 46rem; height: 46rem; top: -14rem; left: -10rem; background: radial-gradient(circle, #ff2d95 0%, transparent 65%); animation: drift-a 44s ease-in-out infinite alternate; }
+  .mesh .b2 { width: 40rem; height: 40rem; top: 30%; right: -12rem; background: radial-gradient(circle, #7c3aed 0%, transparent 65%); animation: drift-b 52s ease-in-out infinite alternate; }
+  .mesh .b3 { width: 44rem; height: 44rem; bottom: -16rem; left: 22%; background: radial-gradient(circle, #ffb020 0%, transparent 65%); animation: drift-c 48s ease-in-out infinite alternate; }
+  @keyframes drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(70px, 50px, 0) scale(1.12); } }
+  @keyframes drift-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-60px, 70px, 0) scale(0.94); } }
+  @keyframes drift-c { from { transform: translate3d(0, 0, 0) scale(0.96); } to { transform: translate3d(50px, -60px, 0) scale(1.1); } }
+
+  /* Grain tipis: tekstur biar warna pekat nggak datar.
+     FIX FPS: mix-blend-mode: overlay di layer fixed full-viewport bikin seluruh
+     konten di-batch ulang tiap frame scroll (biang frame drop). Sekarang polos
+     opacity + noise grayscale, sekali paint, nol blend per frame. */
   body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 100;
     pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* Focus kebaca di atas latar gelap DAN aksen terang */
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid #c4b5fd;
     outline-offset: 2px;
   }
+
+  /* Autofill browser: jangan sampai isi input jadi putih */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-text);
+    caret-color: var(--color-text);
+    box-shadow: 0 0 0 1000px var(--color-surface-hi) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  ::selection {
+    background: #ff2d95;
+    color: #140d33;
+  }
+
+  /* Scrollbar ikut tema (bukan putih default) */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--color-base-deep); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 9999px;
+    border: 3px solid var(--color-base-deep);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #5b4bc4; }
 }
 
-/* Tint per aksen (var(--accent), fallback rose). Kartu = gradasi diagonal aksen biar
-   warnanya pekat-kaya ("HD"), bukan putih 9% yang kelihatan polos. */
-.tint-card {
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--accent, #e11d48) 26%, white),
-    color-mix(in srgb, var(--accent, #e11d48) 14%, white)
-  );
-  border-color: color-mix(in srgb, var(--accent, #e11d48) 45%, transparent);
-}
-.tint-input {
-  background: color-mix(in srgb, var(--accent, #e11d48) 16%, white);
-}
+/* ── Komponen reusable ──────────────────────────────────────────────────────── */
 
-/* Kartu alat: hover ngangkat + border ngikut aksen kategori (--accent di-inject inline) */
+/* Kartu chunky: surface gelap + border tebal warna kategori (--accent di-inject) */
+.card-chunky {
+  background: var(--color-surface);
+  border: 3px solid var(--accent, var(--color-line));
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.card-chunky:hover {
+  transform: translateY(-3px) rotate(-0.5deg) scale(1.015);
+  box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--accent, #4437a8) 70%, transparent);
+}
+.card-chunky:active { transform: translateY(0) scale(0.985); }
+
+/* Kartu alat homepage, efek memantul halus */
 .tool-card {
-  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 .tool-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translateY(-4px) rotate(-0.8deg) scale(1.03);
+  box-shadow: 0 16px 26px -16px color-mix(in srgb, var(--accent, #4437a8) 80%, transparent);
 }
-/* Bar progres determinate + indeterminate */
+.tool-card:active { transform: scale(0.97); }
+
+/* Sticker badge: miring dikit + garis gelap ala stiker */
+.sticker {
+  transform: rotate(-2deg);
+  border: 2px solid var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+/* Tombol utama per kategori: gradient aksen + teks ink + border gelap (sticker) */
+.btn-cat {
+  background-image: var(--grad-accent, var(--grad-atur));
+  color: var(--color-ink);
+  border: 3px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-weight: 800;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.btn-cat:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--color-ink); }
+.btn-cat:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-ink); }
+.btn-cat:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Varian teks terang buat kategori gelap (dari/ke): putih di stop gelap */
+.grad-on-dark { color: var(--color-text); border-color: #0a0620; box-shadow: 3px 3px 0 #0a0620; }
+.grad-on-dark:hover:not(:disabled) { box-shadow: 5px 5px 0 #0a0620; }
+.grad-on-dark:active:not(:disabled) { box-shadow: 1px 1px 0 #0a0620; }
+
+/* Tombol gelap netral */
+.btn-ink {
+  background: var(--color-ink);
+  color: var(--color-text);
+  border: 2px solid color-mix(in srgb, var(--color-text) 30%, transparent);
+  font-weight: 700;
+  transition: background 120ms ease, transform 120ms ease;
+}
+.btn-ink:hover:not(:disabled) { background: #241747; transform: translateY(-1px); }
+.btn-ink:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Dropzone chunky */
+.dropzone {
+  background: var(--color-surface-hi);
+  border: 3px dashed var(--accent, var(--color-line));
+  transition: background 140ms ease, transform 140ms ease;
+}
+.dropzone[data-over="true"] {
+  background: color-mix(in srgb, var(--accent, #4437a8) 26%, var(--color-surface-hi));
+  transform: scale(1.01);
+}
+
+/* Input/select netral (tanpa putih) */
+.input-dark {
+  background: var(--color-surface-hi);
+  border: 2px solid var(--color-line);
+  color: var(--color-text);
+  min-height: 44px;
+}
+.input-dark:hover { border-color: #5b4bc4; }
+.input-dark option { background: var(--color-surface-hi); color: var(--color-text); }
+
+/* Bar progres: track gelap, fill = aksen */
 @keyframes bar-slide {
   0% { transform: translateX(-60%); }
   100% { transform: translateX(320%); }
@@ -84,6 +226,38 @@
   background: inherit;
   border-radius: inherit;
   animation: bar-slide 1.1s ease-in-out infinite alternate;
+}
+
+/* Confetti ringan pas konversi selesai (DOM-nya dibersihkan setelah ~1.3s) */
+@keyframes confetti-pop {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--cx, 40px), var(--cy, 170px), 0) rotate(var(--cr, 540deg)); opacity: 0; }
+}
+.confetti-bit {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-pop 1.15s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+  pointer-events: none;
+}
+
+/* Skeleton loading ikut tema */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-hi);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-line) 55%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
