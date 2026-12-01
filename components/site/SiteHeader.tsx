@@ -80,8 +80,8 @@ export function SiteHeader() {
           </nav>
         </div>
         <QuotaBar />
+        <Ticker />
       </header>
-      <Ticker />
       {adminOpen && <AdminPanel onClose={() => setAdminOpen(false)} />}
     </>
   );

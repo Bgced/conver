@@ -37,7 +37,7 @@ export function Ticker() {
 
   return (
     <div
-      className="ticker relative border-b-2 border-ink bg-brand text-ink"
+      className="ticker relative border-b-2 border-line bg-brand-deep text-[#ffe9ea]"
       data-paused={paused || undefined}
     >
       <div className="ticker-track py-1.5 pl-4 text-xs font-black uppercase tracking-wide">
@@ -49,7 +49,7 @@ export function Ticker() {
         onClick={() => setPaused((v) => !v)}
         aria-pressed={paused}
         aria-label={paused ? "Lanjutkan teks berjalan" : "Jeda teks berjalan"}
-        className="absolute right-1.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-brand-deep text-ink transition-transform hover:scale-110"
+        className="absolute right-1.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-brand text-ink transition-transform hover:scale-110"
       >
         {paused ? <Play size={11} aria-hidden /> : <Pause size={11} aria-hidden />}
       </button>
