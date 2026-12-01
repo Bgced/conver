@@ -276,6 +276,13 @@
   width: max-content;
   animation: ticker-run 34s linear infinite;
 }
+/* Gejala "teks diem": perangkat pakai prefers-reduced-motion, aturan global
+   di bawah (duration 0.01ms) bikin marquee langsung nyampe ujung. Teks berjalan
+   tetep jalan walau reduced-motion — spesifik .ticker-track (0,1,0) + !important
+   ngalahin aturan * (0,0,0). */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: ticker-run 34s linear infinite !important; }
+}
 @keyframes ticker-run {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }

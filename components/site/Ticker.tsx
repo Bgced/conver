@@ -2,7 +2,7 @@
 // Teks berjalan (marquee) strip merah solid di bawah header. Isi dobel (grup
 // identik + padding-right per grup, bukan gap track) biar translateX -50% mulus.
 // translateX -50% mulus. Tanpa tombol kontrol: jalan terus ke kiri.
-// Reduced-motion: mati total.
+// Kekecualian reduced-motion ada di globals.css (marquee wajib jalan).
 
 "use client";
 
