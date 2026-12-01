@@ -269,16 +269,12 @@
 
 /* Teks berjalan (marquee): isi dibagi 2 grup identik di satu track,
    tiap grup punya padding-right sendiri (bukan gap track) biar translateX
-   tepat -50% = mulus tanpa lompatan. Jeda: hover / tombol [data-paused]. */
+   tepat -50% = mulus tanpa lompatan. Jalan terus ke kiri tanpa jeda. */
 .ticker { position: relative; overflow: hidden; }
 .ticker-track {
   display: flex;
   width: max-content;
   animation: ticker-run 34s linear infinite;
-}
-.ticker:hover .ticker-track,
-.ticker[data-paused="true"] .ticker-track {
-  animation-play-state: paused;
 }
 @keyframes ticker-run {
   from { transform: translate3d(0, 0, 0); }

@@ -66,10 +66,11 @@ export function PremiumSection() {
     }
   }
 
+  const dmFormat = `Pembayaran Premium iLikePDF\nNama: (isi nama kamu)\nID: ${uid}\nNominal: ${PREMIUM_PRICE}\nBukti transfer: (lampirkan gambarnya)`;
+
   async function copyFormat() {
-    const text = `Pembayaran Premium iLikePDF\nNama: (isi nama kamu)\nID: ${uid}\nNominal: ${PREMIUM_PRICE}\nBukti transfer: (lampirkan gambarnya)`;
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(dmFormat);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -206,14 +207,14 @@ export function PremiumSection() {
       {/* Modal QRIS */}
       {open && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/80 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Bayar Premium via QRIS"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl border-2 border-[#e5484d] bg-surface p-5"
+            className="my-auto max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl border-2 border-[#e5484d] bg-surface p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -269,7 +270,7 @@ export function PremiumSection() {
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <a
-                href={WA_LINK}
+                href={`${WA_LINK}?text=${encodeURIComponent(dmFormat)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-[#e5484d] px-3 py-2 text-xs font-black text-ink transition-all hover:-translate-y-0.5"
