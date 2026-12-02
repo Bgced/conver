@@ -7,7 +7,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FolderOpen, Package, X } from "lucide-react";
+import { FolderOpen, Package, X, Camera } from "lucide-react";
 import type { OutFile } from "@/lib/convert";
 import type { ToolProps } from "@/lib/registry";
 import type { OptField } from "@/lib/registry/types";
@@ -34,6 +34,7 @@ const MAGIC_OK: Record<string, string[]> = {
   "avif-ke-jpg": ["avif"],
   "avif-ke-png": ["avif"],
   "heic-ke-pdf": ["heic"],
+  "scan-dokumen": ["jpg", "png", "webp", "heic"],
 };
 
 const fmtSize = (bytes: number) =>
@@ -63,6 +64,7 @@ export function ToolWorkspace({ tool }: { tool: ToolProps }) {
   const [burst, setBurst] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const urlsRef = useRef<string[]>([]);
 
@@ -358,6 +360,32 @@ function dedupe(list: File[]): File[] {
               }}
             />
           </div>
+        )}
+
+        {/* Tombol kamera (tool bergaya scanner) */}
+        {!textMode && tool.camera && (
+          <>
+            <button
+              type="button"
+              onClick={() => camRef.current?.click()}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-base-deep px-4 py-3 text-sm font-black text-text shadow-[0_4px_0_0_var(--color-line)] transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-none"
+            >
+              <Camera size={16} aria-hidden />
+              Ambil foto langsung dari kamera
+            </button>
+            <input
+              ref={camRef}
+              type="file"
+              accept={tool.accept}
+              capture="environment"
+              multiple={tool.multiple}
+              hidden
+              onChange={(e) => {
+                if (e.target.files) void addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </>
         )}
 
         {/* Daftar file */}

@@ -17,10 +17,11 @@ const NEW_IDS = [
   "webp-ke-png",
   "xlsx-ke-json",
   "json-ke-xlsx",
+  "scan-dokumen",
 ];
 
-describe("MORE_ENTRIES: 10 tool baru", () => {
-  it("id persis sesuai spec (4 segera hadir + 6 tambahan)", () => {
+describe("MORE_ENTRIES: 11 entry (10 format/konversi + scan dokumen)", () => {
+  it("id persis sesuai spec", () => {
     expect(MORE_ENTRIES.map((e) => e.id).sort()).toEqual([...NEW_IDS].sort());
   });
 
@@ -45,7 +46,7 @@ describe("MORE_ENTRIES: 10 tool baru", () => {
   it("konversi gambar punya slider kualitas, tool tanpa opsi nggak ngarang", () => {
     for (const e of MORE_ENTRIES) {
       const q = e.opts?.find((o) => o.key === "quality");
-      if (["jpg-ke-webp", "png-ke-webp", "webp-ke-jpg", "psd-ke-jpg"].includes(e.id)) {
+      if (["jpg-ke-webp", "png-ke-webp", "webp-ke-jpg", "psd-ke-jpg", "scan-dokumen"].includes(e.id)) {
         expect(q, `${e.id} harus punya opt quality`).toBeTruthy();
       } else {
         expect(q, `${e.id} seharusnya tanpa opt quality`).toBeUndefined();
@@ -59,7 +60,7 @@ describe("registry: allSlugs + loadEntry ngenalin tool baru", () => {
     const { allSlugs } = await import("@/lib/registry");
     const slugs = await allSlugs();
     for (const id of NEW_IDS) expect(slugs, id).toContain(id);
-    expect(slugs.length).toBe(67);
+    expect(slugs.length).toBe(68);
   });
 
   it("loadEntry balikin source 'extra' + seo dari seo-texts", async () => {

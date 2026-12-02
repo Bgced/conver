@@ -108,6 +108,8 @@ export interface ToolProps {
   exts: string[];
   fileLabel: string;
   multiple?: boolean;
+  /** true = tampilin tombol "Ambil foto" (input capture="environment"). */
+  camera?: boolean;
   min?: number;
   maxFiles?: number;
   maxSizeMB?: number;

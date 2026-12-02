@@ -10,7 +10,7 @@ const ITEMS = [
   `Gratis ${15} konversi tiap hari`,
   "File diproses di browser kamu, nggak pernah diunggah",
   "Premium unlimited Rp15.000 / bulan",
-  "67 alat konversi lengkap di satu tempat",
+  "68 alat konversi lengkap di satu tempat",
   "Bantuan: Cedric — WA 081218554350",
   "Instagram: @cekaaell",
 ];

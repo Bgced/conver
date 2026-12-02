@@ -11,15 +11,7 @@
 //   CR3/RW2 belum didukung.
 // * CAD ke PNG = DXF (dxf-parser + renderer lokal); DWG biner belum didukung.
 
-import {
-  Presentation,
-  Layers,
-  Camera,
-  DraftingCompass,
-  Image,
-  FileSpreadsheet,
-  SquareFunction,
-} from "lucide-react";
+import { Presentation, Layers, Camera, DraftingCompass, Image, FileSpreadsheet, SquareFunction, FileScan } from "lucide-react";
 
 import type { OptField, ToolEntry } from "./types";
 
@@ -252,6 +244,50 @@ export const MORE_ENTRIES: Omit<ToolEntry, "seo">[] = [
           type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         }),
       };
+    },
+  },
+
+  // ---- scan dokumen (ala CamScanner) ----
+  {
+    id: "scan-dokumen",
+    name: "Scan Dokumen",
+    desc: "Foto dokumen via kamera atau galeri: sudut ke-warp lurus, latar jadi putih bersih, hasil PDF kecil.",
+    cat: "gambar",
+    icon: FileScan,
+    accept: ".jpg,.jpeg,.png,.webp,.heic",
+    exts: ["jpg", "jpeg", "png", "webp", "heic"],
+    fileLabel: "foto dokumen",
+    multiple: true,
+    camera: true,
+    maxSizeMB: 40,
+    cancellable: true,
+    opts: [
+      {
+        key: "format",
+        label: "Hasil",
+        type: "select",
+        def: "pdf",
+        options: [
+          { value: "pdf", label: "PDF (multi-halaman)" },
+          { value: "jpg", label: "JPG per foto" },
+        ],
+        hint: "PDF kumpulin semua foto jadi satu dokumen.",
+      },
+      {
+        key: "quality",
+        label: "Kualitas JPEG",
+        type: "range",
+        def: "60",
+        min: 35,
+        max: 90,
+        step: 5,
+        hint: "Makin rendah makin kecil file hasilnya.",
+      },
+    ],
+    cta: "Scan jadi dokumen",
+    run: async (files, opts, onProgress, signal) => {
+      const { scanFiles } = await import("@/lib/scan");
+      return scanFiles(files, opts, onProgress, signal);
     },
   },
 ];

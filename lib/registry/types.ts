@@ -52,6 +52,8 @@ export interface ToolEntry {
   /** label buat pesan error validasi ("PDF", "gambar HEIC", dst). */
   fileLabel: string;
   multiple?: boolean;
+  /** true = tampilin tombol "Ambil foto" (input capture="environment", kamera HP). */
+  camera?: boolean;
   /** minimal file sebelum tombol aktif. */
   min?: number;
   /** maksimal file (default tanpa batas, UI nampilin hint kalo ada). */
