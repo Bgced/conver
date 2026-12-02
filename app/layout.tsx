@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -14,7 +15,7 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE = "https://konvecsi.vercel.app";
+const SITE = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
   description:
     "Ubah foto jadi PDF, PDF jadi gambar atau teks, gabung PDF, HEIC ke JPG, Excel ke PDF, dan puluhan konversi lain. Semua jalan di browser kamu sendiri, tanpa upload.",
   applicationName: "iLikePDF",
+  alternates: { canonical: "/" },
   keywords: ["konversi pdf", "foto ke pdf", "heic ke jpg", "excel ke pdf", "ocr", "tanpa upload"],
   openGraph: {
     type: "website",

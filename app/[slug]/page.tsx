@@ -12,6 +12,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { ToolWorkspace } from "@/components/tool/ToolWorkspace";
 import { allSlugs, loadEntry, loadToolProps, seoOf } from "@/lib/registry";
 import { catOf } from "@/lib/registry/cats";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -64,7 +65,7 @@ export default async function ToolPage({
   const seo = entry.seo;
   const cat = catOf(entry.cat);
   const tool = await loadToolProps(slug);
-  const canonical = `https://konvecsi.vercel.app/${slug}`;
+  const canonical = `${SITE_URL}/${slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -74,6 +75,7 @@ export default async function ToolPage({
         name: seo.title,
         description: seo.description,
         url: canonical,
+        brand: { "@type": "Brand", name: "iLikePDF" },
         applicationCategory: "UtilitiesApplication",
         operatingSystem: "Any (browser)",
         inLanguage: "id",

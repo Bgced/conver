@@ -1,6 +1,6 @@
 // language: TSX, file: components/home/Home.tsx, runtime: server component.
 // Homepage: hero foto->PDF + dropzone handoff, baris sticker, pencarian (client),
-// 6 seksi kategori dari registry (kartu chunky bounce), blok SEO, chip "segera hadir".
+// 6 seksi kategori dari registry (kartu chunky bounce), blok SEO.
 // Data tool di-load server via registry; ke client cuma lewat props ringan.
 
 import Link from "next/link";
@@ -10,8 +10,6 @@ import { allSlugs, loadEntry } from "@/lib/registry";
 import { SearchBox, type SearchItem } from "./SearchBox";
 import { HeroDropzone } from "./HeroDropzone";
 import { PremiumSection } from "@/components/site/PremiumSection";
-
-const SOON = ["PPT ke PDF", "PSD ke JPG", "RAW ke JPG", "CAD ke PNG"];
 
 export async function Home() {
   const slugs = await allSlugs();
@@ -157,24 +155,6 @@ export async function Home() {
 
       {/* PREMIUM + QRIS */}
       <PremiumSection />
-
-      {/* SEGERA HADIR (jujur: belum ada tombolnya, biar nggak palsu) */}
-      <section className="mt-12 rounded-3xl border-2 border-dashed border-line bg-surface/60 p-5 sm:p-6">
-        <h2 className="text-lg font-extrabold text-text">Segera hadir</h2>
-        <p className="mt-1 text-sm font-semibold text-muted">
-          Format-format ini lagi disiapin, belum bisa dipakai dulu ya.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {SOON.map((s) => (
-            <span
-              key={s}
-              className="rounded-full border-2 border-dashed border-line px-3 py-1.5 text-xs font-black text-muted"
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }

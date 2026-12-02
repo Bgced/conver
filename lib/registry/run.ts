@@ -4,6 +4,8 @@
 
 import type { OutFile, ProgressFn } from "@/lib/convert";
 import { IMAGE_ENTRIES } from "./image";
+import { EXTRA_ENTRIES } from "./extra";
+import { MORE_ENTRIES } from "./more";
 
 export async function runTool(
   id: string,
@@ -14,6 +16,10 @@ export async function runTool(
 ): Promise<OutFile | OutFile[]> {
   const image = IMAGE_ENTRIES.find((e) => e.id === id);
   if (image) return image.run(files, opts, onProgress, signal);
+  // Entry registry non-image (extra + more): konverter ringan yang jalan di
+  // browser, tetap kasih onProgress + signal (buat tool cancellable).
+  const reg = EXTRA_ENTRIES.find((e) => e.id === id) ?? MORE_ENTRIES.find((e) => e.id === id);
+  if (reg) return reg.run(files, opts, onProgress, signal);
   // Lazy: pdfjs/xlsx/docx dll masuk chunk sendiri, cuma ke-load pas convert.
   const mod = await import("@/lib/tools");
   const t = mod.TOOLS.find((x) => x.id === id);

@@ -7,6 +7,7 @@ import type { CatId, ToolEntry } from "./types";
 import { SEO } from "./seo-texts";
 import { IMAGE_ENTRIES } from "./image";
 import { EXTRA_ENTRIES } from "./extra";
+import { MORE_ENTRIES } from "./more";
 
 /** Kategori BARU per tool legacy (mapping id -> CatId baru). Tool lama dipindah
  *  ke registry tanpa ubah perilakunya; kategori cuma identitas tampilan/SEO. */
@@ -37,13 +38,14 @@ export const CAT_MAP: Record<string, CatId> = {
 };
 
 /** Slug buat generateStaticParams/sitemap: 40 tool legacy (dari modulnya, lazy)
- *  + semua entry Fase 1 + 7 tool tambahan (extra). */
+ *  + semua entry Fase 1 + 7 tool tambahan (extra) + 10 tool baru (more). */
 export async function allSlugs(): Promise<string[]> {
   const legacy = await legacyTools();
   return [
     ...legacy.map((t) => t.id),
     ...IMAGE_ENTRIES.map((e) => e.id),
     ...EXTRA_ENTRIES.map((e) => e.id),
+    ...MORE_ENTRIES.map((e) => e.id),
   ];
 }
 
@@ -66,6 +68,9 @@ export async function loadEntry(id: string): Promise<ToolEntry> {
 
   const extra = EXTRA_ENTRIES.find((e) => e.id === id);
   if (extra) return { ...extra, seo: seoOf(id), source: "extra" } as ToolEntry & { source: string };
+
+  const more = MORE_ENTRIES.find((e) => e.id === id);
+  if (more) return { ...more, seo: seoOf(id), source: "extra" } as ToolEntry & { source: string };
 
   const legacy = await legacyTools();
   const t = legacy.find((x) => x.id === id);
@@ -124,7 +129,7 @@ export async function loadToolProps(id: string): Promise<ToolProps> {
     h1: _seo?.h1 ?? e.name,
     source: IMAGE_ENTRIES.some((x) => x.id === id)
       ? "image"
-      : EXTRA_ENTRIES.some((x) => x.id === id)
+      : EXTRA_ENTRIES.some((x) => x.id === id) || MORE_ENTRIES.some((x) => x.id === id)
         ? "extra"
         : "legacy",
   };

@@ -1,5 +1,5 @@
 // language: TypeScript, file: lib/registry/seo-texts.ts, runtime: server + client.
-// Teks SEO 57 tool iLikePDF (40 legacy + 10 Fase 1 + 7 tool tambahan). SATU sumber buat <title>,
+// Teks SEO 67 tool iLikePDF (40 legacy + 10 Fase 1 + 7 tool tambahan + 10 tool baru). SATU sumber buat <title>,
 // meta description, H1, konten body, dan FAQPage JSON-LD. Bahasa Indonesia santai,
 // tanpa merek di title (template nambah '| iLikePDF').
 import type { SeoText } from "./types";
@@ -818,6 +818,177 @@ export const SEO: Record<string, SeoText> = {
       { q: "File saya diunggah ke server?", a: "Tidak. Penggabungan berlangsung di browser kamu." },
       { q: "Urutannya bisa diatur?", a: "Bisa. Urutan halaman ngikutin urutan file di daftar sebelum tombol ditekan." },
       { q: "Apakah gratis?", a: "Ya, gratis tanpa batas karena diproses lokal di browser." },
+    ],
+  },
+
+  "ppt-ke-pdf": {
+    title: "PPT ke PDF - Konversi PowerPoint ke PDF",
+    description: "Konversi file PowerPoint (.pptx) jadi PDF langsung di browser. Tiap slide dirender rapi jadi halaman PDF. Gratis, tanpa upload, tanpa watermark.",
+    h1: "PPT ke PDF",
+    body: [
+      "Presentasi memang paling enak diedit di PowerPoint, tapi ngirim hasil akhirnya hampir selalu harus jadi PDF biar isinya nggak bergeser di perangkat orang lain. Tool ini mengubah file .pptx jadi PDF: tiap slide dirender jadi satu halaman PDF dengan ukuran slide yang sama persis kayak aslinya.",
+      "Yang ikut dirender: teks lengkap dengan ukuran, warna, bold, dan bullet, gambar, kotak isian warna, tabel dasar, garis penghubung, serta warna latar tiap slide dan placeholder judul/isi yang posisinya ngikutin layout. Prosesnya sepenuhnya di browser kamu — file presentasi nggak pernah diunggah ke mana pun, nggak ada watermark, dan gratis.",
+      "Ada dua batas yang perlu diketahui supaya nggak kaget: file .ppt versi lama (format OLE) belum bisa dibaca, jadi buka dulu di PowerPoint lalu simpan ulang jadi .pptx. Sementara animasi, transisi, SmartArt, dan gradien nggak ikut ke PDF (PDF statis memang nggak bisa nyimpen animasi) — isinya diflatten jadi tampilan akhir slide.",
+    ],
+    faq: [
+      { q: "File apa yang didukung?", a: "File .pptx (PowerPoint modern). File .ppt lama harus disave ulang jadi .pptx dulu." },
+      { q: "Animasi dan SmartArt ikut nggak?", a: "Animasi/transisi nggak ikut (PDF statis). SmartArt dan gradien diflatten jadi tampilan akhirnya." },
+      { q: "File presentasi saya diunggah ke server?", a: "Tidak. Unzip dan rendering slide berlangsung di browser kamu." },
+      { q: "Ukuran file maksimal berapa?", a: "80 MB per file. Deck dengan banyak foto biasanya masih aman di bawah itu." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa watermark karena semuanya diproses lokal." },
+    ],
+  },
+
+  "psd-ke-jpg": {
+    title: "PSD ke JPG - Konversi Photoshop ke JPG",
+    description: "Konversi file Photoshop .psd jadi JPG tanpa buka Photoshop. Komposit layer diflatten jadi satu gambar, kualitas JPG atur sendiri. Gratis di browser.",
+    h1: "PSD ke JPG",
+    body: [
+      "File .psd itu nyimpan layer-layer terpisah, sementara JPG cuma bisa nyimpan satu gambar datar. Tool ini nge-flatten komposit layer pertama dari Photoshop kamu jadi satu file JPG — cocok kalau cuma butuh hasil akhir gambar buat dikirim, dipasang di web, atau dilampirkan ke email tanpa repot buka Photoshop.",
+      "Kualitas JPG-nya bisa diatur dari slider: makin tinggi makin tajam tapi filenya makin besar. Ukuran gambarnya ngikutin kanvas PSD asli. Semua proses jalan di browser kamu, file nggak diunggah ke server mana pun, dan gratis tanpa batas.",
+      "Satu syarat dari sisi file: PSD harus disimpan dengan komposit gambar (di Photoshop: centang Maximize Compatibility waktu save). Kalau kompositnya nggak ada, tool ini nggak bisa nebak isi layer dan bakal bilang jujur apa adanya — buka file itu di Photoshop lalu simpan ulang dengan opsi itu.",
+    ],
+    faq: [
+      { q: "Layer-nya jadi gambar terpisah?", a: "Tidak. Yang keluar adalah komposit (tampilan akhir) semua layer jadi satu JPG." },
+      { q: "Kenapa error komposit nggak ada?", a: "PSD disimpan tanpa Maximize Compatibility. Buka di Photoshop, centang opsi itu waktu save, lalu coba lagi." },
+      { q: "Kualitas JPG bisa diatur?", a: "Bisa, ada slider 40-100. 85 sudah umum dipakai buat hasil seimbang." },
+      { q: "File PSD diunggah ke server?", a: "Tidak. Pembacaan PSD terjadi sepenuhnya di browser kamu." },
+    ],
+  },
+
+  "raw-ke-jpg": {
+    title: "RAW ke JPG - Ubah File RAW Kamera jadi JPG",
+    description: "Ubah file RAW kamera (CR2, NEF, ARW, DNG) jadi JPG. Mengambil foto JPEG preview yang tertanam di file RAW. Gratis, cepat, tanpa upload.",
+    h1: "RAW ke JPG",
+    body: [
+      "File RAW kayak CR2, NEF, ARW, atau DNG selalu nyimpan satu foto JPEG di dalamnya — itu preview yang dipakai kamera buat nampilin foto di layar LCD. Tool ini mengekstrak JPEG tertanam itu keluar jadi file .jpg mandiri, biasanya langsung jadi foto beresolusi besar yang siap dipakai tanpa proses demosaic yang berat.",
+      "Cara kerjanya murni baca struktur TIFF di dalam file RAW: nyari tag JPEG preview di IFD, motong bytenya, terus ngecek apakah browser bisa decode hasilnya. Nggak ada file yang diunggah, nggak ada server yang terlibat, dan hasilnya keluar dalam hitungan detik meski file RAW-nya puluhan megabyte.",
+      "Yang belum didukung: CR3 dan RW2 yang strukturnya beda dari TIFF, plus file yang sengaja disimpan tanpa preview. Kalau kena salah satu itu, tool ini bakal bilang jujur apa adanya — alternatifnya simpan ulang jadi DNG dulu. Perlu diingat juga hasilnya = preview dari kamera, bukan hasil demosaic penuh yang biasa dikontrol di Lightroom.",
+    ],
+    faq: [
+      { q: "Format RAW apa aja yang didukung?", a: "CR2, NEF, ARW, DNG, PEF, ORF, SRW, dan RAW berbasis TIFF lainnya. CR3 dan RW2 belum." },
+      { q: "Hasilnya resolusi penuh?", a: "Sesuai foto preview yang tertanam kamera — di CR2/NEF/ARW umumnya preview berukuran besar, bukan thumbnail kecil." },
+      { q: "File RAW diunggah ke server?", a: "Tidak. Ekstraksi berlangsung lokal di browser kamu." },
+      { q: "Kenapa beda sama hasil Lightroom?", a: "Karena ini foto JPEG yang sudah diproses kamera, bukan demosaic mentah dengan editing profil warna." },
+    ],
+  },
+
+  "cad-ke-png": {
+    title: "CAD ke PNG - Render Gambar DXF jadi PNG",
+    description: "Render gambar teknis AutoCAD format DXF jadi PNG. Garis, lingkaran, arc, teks, tabel, dan blok dirender otomatis. Gratis di browser.",
+    h1: "CAD ke PNG",
+    body: [
+      "Gambar teknis format DXF itu teks berstruktur yang isinya daftar entitas: garis, lingkaran, arc, polyline, spline, teks, plus blok yang dipanggil lewat INSERT. Tool ini membaca seluruh entitas itu, menghitung batas gambar dari koordinatnya, lalu me-render hasilnya ke PNG putih dengan garis tajam — siap dipasang di dokumen, slide, atau dikirim ke orang yang nggak punya AutoCAD.",
+      "Warna ngikutin warna entitas atau warna layer aslinya (dipetakan dari kode ACI AutoCAD), teks ikut tergambar dengan ukuran dan rotasinya, dan blok ditelusuri sampai level bersarang dengan transformasi posisi, rotasi, serta skala yang benar. Hasilnya PNG dengan sisi terpanjang sampai 2200 piksel, cukup tajam buat cetak ukuran kecil.",
+      "Yang belum didukung: file DWG karena formatnya biner tertutup — buka di AutoCAD lalu save as DXF. Eksplisit juga: dimensi, hatch, dan isi chart nggak dirender (mereka bakal keliatan kosong kalau cuma digambar seadanya), jadi kalau gambarnya bergantung pada dimensi, tool ini jujur nggak nampilin apa-apa untuk itu.",
+    ],
+    faq: [
+      { q: "File .dwg bisa?", a: "Belum. DWG biner belum didukung — save as DXF dulu dari AutoCAD (Save As → pilih DXF)." },
+      { q: "Teks dan blok ikut dirender?", a: "Ya. Teks ikut (sampai rotasi dalam blok), blok INSERT ditelusuri sampai 6 level bersarang." },
+      { q: "Warnanya sama kayak aslinya?", a: "Ikut warna entitas atau warna layer (kode ACI AutoCAD). Warna putih dipaksa jadi hitam biar kelihatan di latar putih." },
+      { q: "Dimensi dan hatch digambar?", a: "Belum. Dimensi, hatch, dan chart dilewati — hasil render garis dasar tetap akurat." },
+    ],
+  },
+
+  "jpg-ke-webp": {
+    title: "JPG ke WebP - Konversi Gambar ke WebP",
+    description: "Re-encode JPG jadi WebP dengan kualitas atur sendiri. File biasanya lebih kecil dengan kualitas mirip, bisa banyak file sekaligus. Gratis.",
+    h1: "JPG ke WebP",
+    body: [
+      "WebP adalah format gambar yang dibuat khusus buat web: pada kualitas yang mirip, ukuran filenya sering lebih kecil dari JPG, jadi halaman website jadi lebih cepat dimuat. Tool ini me-re-encode JPG kamu jadi WebP tanpa nge-resize — dimensi gambar tetap, cuma format kompresinya yang berubah.",
+      "Ada slider kualitas 40 sampai 100. Di angka 80-85 biasanya ukuran file sudah turun signifikan sementara mata nggak bisa ngebedain hasilnya sama asli. Kalau pilih banyak file sekaligus, semuanya diproses berurutan dalam satu kali klik.",
+      "Prosesnya jalan di browser: file kamu nggak pernah dikirim ke server, nggak ada watermark, dan gratis tanpa batas. JPG nggak punya lapisan transparan, jadi hasil WebP-nya juga gambar datar kayak aslinya.",
+    ],
+    faq: [
+      { q: "Kenapa pindah ke WebP?", a: "Ukuran file biasanya lebih kecil dengan kualitas mirip — bagus buat kecepatan website." },
+      { q: "Bisa banyak file sekaligus?", a: "Bisa. Pilih lebih dari satu JPG, semua dikonversi dalam satu kali klik." },
+      { q: "Dimensi gambarnya berubah?", a: "Tidak. Cuma format dan kompresinya yang berubah, lebar-tinggi tetap." },
+      { q: "Apakah gratis?", a: "Ya, gratis tanpa watermark karena diproses lokal di browser." },
+    ],
+  },
+
+  "png-ke-webp": {
+    title: "PNG ke WebP - Konversi Gambar ke WebP",
+    description: "Konversi PNG jadi WebP dengan kualitas atur sendiri. Transparansi tetap dipertahankan dan ukuran file biasanya mengecil. Gratis di browser.",
+    h1: "PNG ke WebP",
+    body: [
+      "PNG itu nyimpan transparansi tapi kompresinya nggak seefisien WebP buat foto dan ilustrasi berwarna banyak. Tool ini mengubah PNG jadi WebP sambil mempertahankan lapisan transparansinya — area yang tadinya bolong tetap bolong di hasil WebP.",
+      "Slider kualitas 40-100 ngatur seberapa agresif kompresinya. Buat logo dan ikon, angka 90 ke atas aman; buat ilustrasi besar, 80 biasanya udah cukup. Beberapa file bisa dipilih sekaligus dan semuanya diproses berurutan dalam satu klik.",
+      "Semua berlangsung di browser kamu tanpa upload ke server mana pun. WebP sudah didukung semua browser modern (Chrome, Firefox, Safari, Edge), jadi hasilnya aman dipakai langsung di halaman web.",
+    ],
+    faq: [
+      { q: "Transparansinya hilang?", a: "Tidak. Area transparan PNG tetap transparan di WebP." },
+      { q: "Browser lama bisa buka WebP?", a: "Browser modern sudah mendukung penuh. Kalau perlu kompatibilitas very lama, pakai JPG." },
+      { q: "Bisa banyak file?", a: "Bisa, pilih beberapa PNG sekaligus lalu konversi sekali klik." },
+      { q: "File saya diunggah?", a: "Tidak. Konversinya lokal di browser kamu." },
+    ],
+  },
+
+  "webp-ke-jpg": {
+    title: "WebP ke JPG - Konversi WebP ke JPG",
+    description: "Ubah gambar WebP jadi JPG yang kompatibel ke mana-mana. Background transparan otomatis jadi putih, kualitas atur sendiri. Gratis di browser.",
+    h1: "WebP ke JPG",
+    body: [
+      "WebP sudah umum di web, tapi masih ada tempat yang cuma nerima JPG: form upload, chat, aplikasi cetak, atau software lama. Tool ini mengubah WebP kamu jadi JPG supaya filenya bisa dipakai di mana aja tanpa ditolak.",
+      "Karena JPG nggak punya transparansi, area yang tadinya bolong otomatis diisi putih — sama kayak perilaku converter lain di iLikePDF. Slider kualitas 40-100 ngatur hasil akhirnya, dan beberapa file WebP bisa dikonversi berurutan dalam satu klik.",
+      "Sama sekali nggak ada upload: gambar dibaca, di-decode, dan di-encode di browser kamu. Gratis tanpa watermark, tanpa batas jumlah file.",
+    ],
+    faq: [
+      { q: "Transparansinya jadi apa?", a: "JPG nggak mendukung transparansi, jadi area bolong otomatis diisi warna putih." },
+      { q: "Kenapa WebP ditolak tempat lain?", a: "Beberapa aplikasi/website lama cuma mengenali JPG/PNG. Hasil JPG ini aman dipakai di situ." },
+      { q: "Kualitas bisa diatur?", a: "Bisa, slider 40-100. 85 adalah angka umum buat hasil seimbang." },
+      { q: "File diunggah ke server?", a: "Tidak. Semua proses berlangsung di browser kamu." },
+    ],
+  },
+
+  "webp-ke-png": {
+    title: "WebP ke PNG - Konversi WebP ke PNG",
+    description: "Ubah gambar WebP jadi PNG tanpa kehilangan transparansi. Cocok buat logo dan aset desain. Gratis, cepat, diproses di browser.",
+    h1: "WebP ke PNG",
+    body: [
+      "Butuh PNG dari gambar WebP — misalnya buat desain yang wajib pakai PNG, upload ke tool yang cuma nerima PNG, atau aset logo yang transparansinya harus awet. Tool ini mengonversi WebP kamu jadi PNG dengan lapisan transparansinya utuh.",
+      "PNG adalah format lossless, jadi detailnya nggak nge-drop lagi saat konversi. Karena itu file hasilnya bisa lebih besar dari WebP-nya — itu wajar, karena PNG memang nyimpan lebih banyak data. Dimensi gambar tetap sama persis kayak asli.",
+      "Konversinya jalan lokal di browser: nggak ada file yang dikirim ke server, gratis, dan bisa dipakai buat banyak file sekaligus dalam satu klik.",
+    ],
+    faq: [
+      { q: "Transparansinya aman?", a: "Aman. PNG mendukung transparansi dan hasilnya dipertahankan utuh." },
+      { q: "Kenapa hasilnya lebih besar?", a: "PNG lossless menyimpan lebih banyak data dibanding WebP — detailnya nggak hilang." },
+      { q: "Dimensi berubah?", a: "Tidak. Lebar dan tinggi gambar tetap seperti file aslinya." },
+      { q: "Apakah gratis?", a: "Ya, tanpa watermark dan tanpa upload karena diproses di browser." },
+    ],
+  },
+
+  "xlsx-ke-json": {
+    title: "Excel ke JSON - Ubah XLSX jadi JSON",
+    description: "Konversi file Excel .xlsx/.xls jadi JSON. Tiap sheet jadi objek JSON sendiri dengan nama sheet sebagai key. Gratis, langsung di browser.",
+    h1: "Excel ke JSON",
+    body: [
+      "Data yang rapi di Excel sering harus masuk ke aplikasi web atau API dalam format JSON. Tool ini membaca file .xlsx atau .xls kamu lalu mengubah tiap sheet jadi array of objects: nama kolom jadi key, tiap baris jadi satu objek. Kalau workbook-nya punya beberapa sheet, hasilnya satu objek JSON berisi nama-sheet: [baris].",
+      "Nilai formula sudah diambil sebagai hasil akhirnya (bukan teks rumusnya), jadi kamu nggak perlu mikirin apakah selnya formula atau angka biasa. Sheet kosong tetap muncul sebagai array kosong, dan sel yang kosong jadi null biar struktur objeknya konsisten antar baris.",
+      "File Excel diproses sepenuhnya di browser memakai library xlsx lokal — tidak ada upload ke server, gratis, dan hasil .json-nya langsung bisa diunduh.",
+    ],
+    faq: [
+      { q: "Bentuk JSON hasilnya gimana?", a: "Satu objek: { \"Nama Sheet\": [ {kolom: nilai, ...}, ... ] }. Sheet pertama juga ada di dalamnya." },
+      { q: "Formula Excel ikut?", a: "Hasil hitungannya yang keluar, bukan teks rumusnya." },
+      { q: "File .xls lama bisa?", a: "Bisa, selama masih format Excel biner yang didukung library-nya." },
+      { q: "File saya diunggah?", a: "Tidak. Pembacaan workbook terjadi di browser kamu." },
+    ],
+  },
+
+  "json-ke-xlsx": {
+    title: "JSON ke Excel - Ubah JSON jadi XLSX",
+    description: "Ubah array objek JSON jadi file Excel .xlsx beneran. Objek multi-key otomatis jadi banyak sheet. Gratis tanpa upload di browser.",
+    h1: "JSON ke Excel",
+    body: [
+      "Respons API, hasil scraping, atau ekspor database biasanya berupa array of objects — format yang susah dibuka orang non-teknis. Tool ini mengubah array itu jadi workbook .xlsx beneran yang bisa langsung dibuka di Excel, Google Sheets, atau Numbers.",
+      "Strukturnya otomatis kebaca: array of objects jadi satu sheet dengan key jadi header kolom. Kalau JSON-nya berbentuk objek berisi array per key (misal key hutang: [...], key piutang: [...]), tiap key jadi sheet terpisah — cocok buat data multi-kategori. Objek tunggal juga bisa, keluar jadi satu baris.",
+      "Nama sheet dipotong maksimal 31 karakter sesuai batas format Excel. Prosesnya lokal di browser kamu, file JSON nggak pernah diunggah ke server mana pun, dan hasilnya gratis tanpa watermark.",
+    ],
+    faq: [
+      { q: "Format JSON apa yang diterima?", a: "Array of objects (paling umum), objek berisi array per key (jadi banyak sheet), atau objek tunggal." },
+      { q: "Bisa multi-sheet?", a: "Bisa. Objek berisi array per key otomatis jadi satu sheet per key." },
+      { q: "Kolomnya dari mana?", a: "Dari key tiap objek. Urutan kolom ngikutin kemunculan key pertama." },
+      { q: "File JSON diunggah?", a: "Tidak. Konversinya berlangsung di browser kamu." },
     ],
   },
 };

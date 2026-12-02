@@ -25,7 +25,7 @@ import { Copy, MessageCircle, AtSign } from "lucide-react";
 
 const FITUR = [
   `Konversi unlimited: kuota gratis ${QUOTA_PER_DAY} per hari dilepas`,
-  "Semua 57 alat tetap jalan, tanpa antrian",
+  "Semua 67 alat tetap jalan, tanpa antrian",
   "Tanpa watermark di hasil unduhan",
   "Proses tetap di browser kamu, file nggak pernah diunggah",
 ];
