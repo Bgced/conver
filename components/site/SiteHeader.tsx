@@ -48,10 +48,23 @@ export function SiteHeader() {
           <Link href="/" onClick={logoTap} className="group flex items-center gap-2" title="iLikePDF">
             <span
               aria-hidden
-              className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink bg-brand font-black text-ink transition-transform group-hover:-rotate-6 group-hover:scale-110"
+              className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink bg-brand transition-transform group-hover:-rotate-6 group-hover:scale-110"
               style={{ boxShadow: "2px 2px 0 var(--color-ink)" }}
             >
-              i
+              {/* glyph sama kayak app/icon.svg: dokumen + panah konversi */}
+              <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden focusable="false">
+                <path
+                  d="M20 14h17.5L47 23.5V45a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"
+                  fill="#1b0d10"
+                />
+                <path d="M37.5 14L47 23.5h-9.5z" fill="#b4232b" />
+                <g stroke="#e5484d" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                  <path d="M24 31h17" />
+                  <path d="M37 26.5L41.5 31L37 35.5" />
+                  <path d="M43 41H26" />
+                  <path d="M30 36.5L25.5 41L30 45.5" />
+                </g>
+              </svg>
             </span>
             <span className="text-lg font-extrabold tracking-tight text-text">iLikePDF</span>
           </Link>
