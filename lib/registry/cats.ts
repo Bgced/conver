@@ -30,7 +30,7 @@ export interface CatDef {
 
 export const CATS: CatDef[] = [
   { id: "atur", label: "Atur PDF", icon: SlidersHorizontal, accent: "#ff4d3d", gradVar: "--grad-atur", headline: "Gabung, pecah, putar, sampai watermark." },
-  { id: "dari", label: "PDF ke format lain", icon: Download, accent: "#a855f7", gradVar: "--grad-dari", headline: "PDF jadi gambar, teks, HTML." },
+  { id: "dari", label: "PDF ke format lain", icon: Download, accent: "#14b8a6", gradVar: "--grad-dari", headline: "PDF jadi gambar, teks, HTML." },
   { id: "ke", label: "Format lain ke PDF", icon: Upload, accent: "#3d7bff", gradVar: "--grad-ke", headline: "Foto, HTML, Markdown jadi PDF." },
   { id: "excel", label: "Excel dan data", icon: Table, accent: "#a3e635", gradVar: "--grad-excel", headline: "CSV, JSON, Excel saling pindah." },
   { id: "gambar", label: "Gambar", icon: Image, accent: "#ff2d95", gradVar: "--grad-gambar", headline: "HEIC, AVIF, OCR, kompres, base64." },
