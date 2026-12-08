@@ -3,6 +3,7 @@
 // ekstensi + ukuran + jumlah + magic bytes (buat tool gambar), opsi, progress,
 // cancel beneran (AbortSignal), daftar hasil + unduh per file / ZIP semua,
 // anti double-run, revoke object URL, confetti kecil pas kelar.
+// Semua teks UI ikut bahasa aktif (EN default, ID kalau setelan browser Indonesia).
 
 "use client";
 
@@ -16,6 +17,10 @@ import { runTool } from "@/lib/registry/run";
 import { takePending } from "@/lib/pending";
 import { getQuota, consumeQuota, recordFiles, isPremium, QUOTA_PER_DAY } from "@/lib/quota";
 import { QuotaChip } from "@/components/site/QuotaChip";
+import { useI18n } from "@/lib/i18n";
+import { toolCopyEn, toolCtaEn } from "@/lib/i18n-tools";
+import { fileLabelEn, optDefaultEn, optHintEn, optLabelEn, optOptionEn, textHintEn } from "@/lib/i18n-ui";
+import { reportConversion } from "@/lib/stats";
 
 const DEFAULT_MAX_FILES = 60;
 const DEFAULT_MAX_MB = 150;
@@ -44,19 +49,27 @@ const fmtSize = (bytes: number) =>
 
 type Status = "idle" | "running" | "done" | "error";
 
-export function ToolWorkspace({ tool }: { tool: ToolProps }) {
+export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }) {
+  const { t, lang, n } = useI18n();
   const cat = catOf(tool.cat);
+  // Versi Inggris dari katalog: nama + deskripsi + H1 + CTA ikut bahasa aktif.
+  const en = toolCopyEn(tool.id);
+  const english = lang === "en";
+  const toolName = english && en ? en.name : tool.name;
+  const toolDesc = english && en ? en.desc : tool.desc;
+  const h1 = english ? h1En || en?.name || tool.name : tool.h1 || tool.name;
+  const catLabel = english ? cat.labelEn : cat.label;
+  const ctaLabel = english ? en?.cta ?? toolCtaEn(tool.id) ?? t("ws.run") : tool.cta;
+  const fileLabel = english ? fileLabelEn(tool.fileLabel) : tool.fileLabel;
   const textMode = tool.inputMode === "text";
   const maxFiles = tool.maxFiles ?? DEFAULT_MAX_FILES;
   const maxMb = tool.maxSizeMB ?? DEFAULT_MAX_MB;
 
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState("");
-  const [opts, setOpts] = useState<Record<string, string>>(() => {
-    const init: Record<string, string> = {};
-    for (const o of tool.opts ?? []) init[o.key] = o.def;
-    return init;
-  });
+  // Cuma nyimpen nilai yang diubah operator; default selalu dihitung dari bahasa
+  // aktif, jadi ganti bahasa nggak ninggalin nilai default versi lama.
+  const [opts, setOpts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [results, setResults] = useState<OutFile[]>([]);
@@ -98,6 +111,15 @@ function dedupe(list: File[]): File[] {
     return out;
   }
 
+  // Nilai efektif tiap opsi: default ikut bahasa aktif, ditimpa input operator.
+  const optValues = useMemo(() => {
+    const values: Record<string, string> = {};
+    for (const o of tool.opts ?? []) {
+      values[o.key] = opts[o.key] ?? (english ? optDefaultEn(o.def) : o.def);
+    }
+    return values;
+  }, [tool.opts, opts, english]);
+
   async function addFiles(list: FileList | File[]) {
     const arr = Array.from(list);
     if (arr.length === 0) return;
@@ -107,15 +129,15 @@ function dedupe(list: File[]): File[] {
     for (const f of arr) {
       const ext = (f.name.toLowerCase().split(".").pop() ?? "");
       if (known.length && !known.includes(ext)) {
-        setError(`"${f.name}" bukan ${tool.fileLabel}. Pilih file yang cocok ya.`);
+        setError(t("ws.errExt", { name: f.name, label: fileLabel }));
         return;
       }
       if (f.size === 0) {
-        setError(`"${f.name}" isinya kosong, coba file lain.`);
+        setError(t("ws.errEmpty", { name: f.name }));
         return;
       }
       if (f.size > maxMb * 1024 * 1024) {
-        setError(`"${f.name}" kegedean (${fmtSize(f.size)}). Maksimal ${maxMb} MB per file.`);
+        setError(t("ws.errBig", { name: f.name, size: fmtSize(f.size), mb: maxMb }));
         return;
       }
     }
@@ -130,7 +152,11 @@ function dedupe(list: File[]): File[] {
           const kind = detectImageKind(head);
           if (!kind || kind === "unknown" || !allowed.includes(kind)) {
             setError(
-              `"${f.name}" isinya bukan ${tool.fileLabel} (kebaca jadi ${kind ?? "bukan gambar"}). Coba file yang bener ya.`
+              t("ws.errMagic", {
+                name: f.name,
+                label: fileLabel,
+                kind: kind && kind !== "unknown" ? kind : t("ws.errNotImage"),
+              })
             );
             return;
           }
@@ -148,26 +174,20 @@ function dedupe(list: File[]): File[] {
     if (status === "running") return; // anti double-run
     if (textMode) {
       if (!text.trim()) {
-        setError("Tempel dulu teks base64-nya ya.");
+        setError(t("ws.errText"));
         return;
       }
     } else {
       const min = tool.min ?? 1;
       if (files.length < min) {
-        setError(
-          files.length === 0
-            ? "Belum ada file. Tarik file ke sini atau klik buat pilih."
-            : `Tool ini butuh minimal ${min} file.`
-        );
+        setError(files.length === 0 ? t("ws.errNoFiles") : t("ws.errMin", { n: min }));
         return;
       }
     }
 
-    // Kuota harian (kayak situs referensi): 25 konversi per hari, reset tiap tanggal ganti.
+    // Kuota harian: 15 konversi per hari, reset tiap tanggal ganti.
     if (!isPremium() && getQuota().left <= 0) {
-      setError(
-        `Kuota hari ini habis (${QUOTA_PER_DAY} konversi). Besok otomatis reset, atau beli Premium di beranda biar unlimited.`
-      );
+      setError(t("ws.errQuota", { n: QUOTA_PER_DAY }));
       return;
     }
 
@@ -187,18 +207,20 @@ function dedupe(list: File[]): File[] {
       const out = await runTool(
         tool.id,
         inputFiles,
-        opts,
+        optValues,
         (done, total) => setProgress({ done, total }),
         controller.signal
       );
       const list = Array.isArray(out) ? out : [out];
-      if (list.length === 0) throw new Error("Nggak ada hasil yang bisa dibuat dari file itu.");
+      if (list.length === 0) throw new Error(t("ws.errNone"));
       setResults(list);
       urlsRef.current = list.map((f) => URL.createObjectURL(f.blob));
       setStatus("done");
       setProgress({ done: list.length, total: list.length });
       if (!isPremium()) consumeQuota(1);
       recordFiles(list.length);
+      // Penghitung global (anonim): ID perangkat + jumlah file yang kelar.
+      void reportConversion(list.length);
       window.dispatchEvent(new CustomEvent("conver:quota"));
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setBurst((b) => b + 1);
@@ -210,8 +232,8 @@ function dedupe(list: File[]): File[] {
         setProgress(null);
         return;
       }
-      const msg = e instanceof Error && e.message ? e.message : "Prosesnya gagal.";
-      setError(`Yah, gagal. ${msg} Coba lagi ya.`);
+      const msg = e instanceof Error && e.message ? e.message : t("ws.failGeneric");
+      setError(t("ws.errFailed", { msg }));
       setStatus("error");
     } finally {
       abortRef.current = null;
@@ -241,11 +263,11 @@ function dedupe(list: File[]): File[] {
       for (const f of results) {
         const bytes = new Uint8Array(await f.blob.arrayBuffer());
         let key = f.name;
-        let n = 2;
+        let count = 2;
         while (entries[key]) {
           const dot = f.name.lastIndexOf(".");
-          key = dot > 0 ? `${f.name.slice(0, dot)} (${n})${f.name.slice(dot)}` : `${f.name} (${n})`;
-          n += 1;
+          key = dot > 0 ? `${f.name.slice(0, dot)} (${count})${f.name.slice(dot)}` : `${f.name} (${count})`;
+          count += 1;
         }
         entries[key] = bytes;
       }
@@ -259,7 +281,7 @@ function dedupe(list: File[]): File[] {
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 3000);
     } catch {
-      setError("Zip-nya gagal dibuat. Coba unduh satu per satu ya.");
+      setError(t("ws.errZip"));
     }
   }
 
@@ -288,22 +310,20 @@ function dedupe(list: File[]): File[] {
             className="rounded-full border-2 px-3 py-1 text-xs font-black uppercase tracking-wider"
             style={{ borderColor: cat.accent, color: cat.accent }}
           >
-            {cat.label}
+            {catLabel}
           </span>
           <span className="ml-auto">
             <QuotaChip />
           </span>
         </div>
 
-        <h1 className="mt-3 text-2xl font-extrabold leading-tight text-text sm:text-3xl">
-          {tool.h1 || tool.name}
-        </h1>
-        <p className="mt-1 text-sm font-semibold text-muted">{tool.desc}</p>
+        <h1 className="mt-3 text-2xl font-extrabold leading-tight text-text sm:text-3xl">{h1}</h1>
+        <p className="mt-1 text-sm font-semibold text-muted">{toolDesc}</p>
 
         {textMode ? (
           <div className="mt-5">
             <label htmlFor="teks" className="mb-2 block text-sm font-bold text-text">
-              Teks base64
+              {t("ws.textLabel")}
             </label>
             <textarea
               id="teks"
@@ -311,7 +331,7 @@ function dedupe(list: File[]): File[] {
               onChange={(e) => setText(e.target.value)}
               rows={8}
               spellCheck={false}
-              placeholder={tool.textHint}
+              placeholder={english ? textHintEn(tool.textHint) : tool.textHint}
               className="w-full resize-y rounded-2xl border-2 border-line bg-base-deep p-4 font-mono text-sm text-text placeholder:text-muted/60 focus:border-brand focus:outline-none"
             />
           </div>
@@ -319,7 +339,7 @@ function dedupe(list: File[]): File[] {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`Pilih ${tool.fileLabel}`}
+            aria-label={t("ws.pickFile", { label: fileLabel })}
             onClick={() => inputRef.current?.click()}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -343,10 +363,10 @@ function dedupe(list: File[]): File[] {
             >
               <FolderOpen size={22} color="var(--color-ink)" aria-hidden />
             </span>
-            <p className="font-extrabold text-text">Tarik file ke sini</p>
+            <p className="font-extrabold text-text">{t("ws.dropTitle")}</p>
             <p className="text-xs font-semibold text-muted">
-              atau klik buat pilih, maksimal {maxMb} MB per file
-              {tool.multiple ? `, sampai ${maxFiles} file` : ""}
+              {t("ws.dropHint", { mb: maxMb })}
+              {tool.multiple ? t("ws.dropHintMany", { n: maxFiles }) : ""}
             </p>
             <input
               ref={inputRef}
@@ -371,7 +391,7 @@ function dedupe(list: File[]): File[] {
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-base-deep px-4 py-3 text-sm font-black text-text shadow-[0_4px_0_0_var(--color-line)] transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-none"
             >
               <Camera size={16} aria-hidden />
-              Ambil foto langsung dari kamera
+              {t("ws.camera")}
             </button>
             <input
               ref={camRef}
@@ -406,7 +426,7 @@ function dedupe(list: File[]): File[] {
                   onClick={() => setFiles((prev) => swap(prev, i, i - 1))}
                   disabled={i === 0}
                   className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-brand hover:text-text disabled:opacity-30"
-                  aria-label={`Naikkan ${f.name}`}
+                  aria-label={t("ws.moveUp", { name: f.name })}
                 >
                   ↑
                 </button>
@@ -415,7 +435,7 @@ function dedupe(list: File[]): File[] {
                   onClick={() => setFiles((prev) => swap(prev, i, i + 1))}
                   disabled={i === files.length - 1}
                   className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-brand hover:text-text disabled:opacity-30"
-                  aria-label={`Turunkan ${f.name}`}
+                  aria-label={t("ws.moveDown", { name: f.name })}
                 >
                   ↓
                 </button>
@@ -423,7 +443,7 @@ function dedupe(list: File[]): File[] {
                   type="button"
                   onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
                   className="grid h-7 w-7 place-items-center rounded-full border-2 border-line text-xs font-black text-muted transition-colors hover:border-danger hover:text-danger"
-                  aria-label={`Hapus ${f.name}`}
+                  aria-label={t("ws.remove", { name: f.name })}
                 >
                   <X size={13} aria-hidden />
                 </button>
@@ -439,7 +459,8 @@ function dedupe(list: File[]): File[] {
               <OptControl
                 key={o.key}
                 field={o}
-                value={opts[o.key] ?? o.def}
+                value={optValues[o.key] ?? o.def}
+                english={english}
                 onChange={(v) => setOpts((prev) => ({ ...prev, [o.key]: v }))}
               />
             ))}
@@ -465,7 +486,7 @@ function dedupe(list: File[]): File[] {
             className="rounded-2xl border-2 border-ink px-6 py-3 text-base font-black shadow-[0_4px_0_0_var(--color-line)] transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             style={primaryStyle}
           >
-            {status === "running" ? "Lagi proses..." : tool.cta}
+            {status === "running" ? t("ws.processing") : ctaLabel}
           </button>
 
           {status === "running" && tool.cancellable && (
@@ -474,7 +495,7 @@ function dedupe(list: File[]): File[] {
               onClick={cancel}
               className="rounded-2xl border-2 border-danger bg-danger/15 px-4 py-3 text-sm font-black text-danger transition-all hover:-translate-y-0.5"
             >
-              Batalkan
+              {t("ws.cancel")}
             </button>
           )}
 
@@ -484,21 +505,21 @@ function dedupe(list: File[]): File[] {
               onClick={reset}
               className="rounded-2xl border-2 border-line bg-surface-hi px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5"
             >
-              Konversi lagi
+              {t("ws.again")}
             </button>
           )}
 
-          <span className="text-xs font-semibold text-muted">
-            Prosesnya di browser kamu, file nggak pernah diunggah.
-          </span>
+          <span className="text-xs font-semibold text-muted">{t("ws.privateNote")}</span>
         </div>
 
         {/* Progress */}
         {status === "running" && (
           <div className="mt-4">
             <div className="mb-1 flex justify-between text-xs font-bold text-muted">
-              <span>{pct === null ? "Lagi diproses..." : `Jalan ${pct}%`}</span>
-              {progress && <span>{progress.done}/{progress.total} file</span>}
+              <span>{pct === null ? t("ws.indeterminate") : t("ws.progress", { pct })}</span>
+              {progress && (
+                <span>{t("ws.fileCount", { done: n(progress.done), total: n(progress.total) })}</span>
+              )}
             </div>
             <div className="h-3 overflow-hidden rounded-full border-2 border-line bg-base-deep">
               <div
@@ -515,7 +536,7 @@ function dedupe(list: File[]): File[] {
 
       {/* Kolom kanan: hasil */}
       <div className="relative rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
-        <h2 className="text-lg font-extrabold text-text">Hasil</h2>
+        <h2 className="text-lg font-extrabold text-text">{t("ws.result")}</h2>
 
         {burst > 0 && (
           <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -540,16 +561,12 @@ function dedupe(list: File[]): File[] {
             <span aria-hidden className="grid place-items-center">
               <cat.icon size={34} color={cat.accent} aria-hidden />
             </span>
-            <p className="mt-2 text-sm font-bold text-muted">
-              Hasilnya muncul di sini begitu konversi kelar.
-            </p>
+            <p className="mt-2 text-sm font-bold text-muted">{t("ws.empty")}</p>
           </div>
         )}
 
         {status === "error" && results.length === 0 && (
-          <p className="mt-4 text-sm font-bold text-muted">
-            Perbaiki file-nya terus coba lagi, ya.
-          </p>
+          <p className="mt-4 text-sm font-bold text-muted">{t("ws.errorHint")}</p>
         )}
 
         {results.length > 0 && (
@@ -558,7 +575,7 @@ function dedupe(list: File[]): File[] {
               className="inline-block rounded-full border-2 px-3 py-1 text-xs font-black"
               style={{ borderColor: cat.accent, color: cat.accent }}
             >
-              Udah kelar nih ({results.length} file)
+              {t("ws.ready", { n: n(results.length) })}
             </p>
             <ul className="mt-3 space-y-2">
               {results.map((r, i) => (
@@ -576,7 +593,7 @@ function dedupe(list: File[]): File[] {
                     className="shrink-0 rounded-xl border-2 border-ink px-3 py-1.5 text-xs font-black transition-all hover:-translate-y-0.5"
                     style={primaryStyle}
                   >
-                    Unduh
+                    {t("ws.download")}
                   </a>
                 </li>
               ))}
@@ -589,7 +606,7 @@ function dedupe(list: File[]): File[] {
               >
                 <span className="inline-flex items-center justify-center gap-2">
                   <Package size={15} aria-hidden />
-                  Unduh semua jadi satu ZIP
+                  {t("ws.zip")}
                 </span>
               </button>
             )}
@@ -603,15 +620,20 @@ function dedupe(list: File[]): File[] {
 function OptControl({
   field,
   value,
+  english,
   onChange,
 }: {
   field: OptField;
   value: string;
+  english: boolean;
   onChange: (v: string) => void;
 }) {
+  const label = english ? optLabelEn(field.label) : field.label;
+  const hint = field.hint ? (english ? optHintEn(field.hint) : field.hint) : undefined;
+
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-bold text-text">{field.label}</span>
+      <span className="mb-1.5 block text-sm font-bold text-text">{label}</span>
       {field.type === "select" ? (
         <select
           value={value}
@@ -620,7 +642,7 @@ function OptControl({
         >
           {field.options?.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {english ? optOptionEn(o.label) : o.label}
             </option>
           ))}
         </select>
@@ -644,13 +666,11 @@ function OptControl({
           max={field.max}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={field.hint}
+          placeholder={hint}
           className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-brand focus:outline-none"
         />
       )}
-      {field.hint && field.type !== "text" && (
-        <span className="mt-1 block text-xs text-muted">{field.hint}</span>
-      )}
+      {hint && field.type !== "text" && <span className="mt-1 block text-xs text-muted">{hint}</span>}
     </label>
   );
 }

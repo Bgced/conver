@@ -82,7 +82,7 @@ export function SiteHeader() {
             <Link
               href="/#premium"
               className="edge-sm hard-sm ml-1 flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2.5 py-1.5 text-ink transition-transform hover:-translate-y-0.5"
-              title="Premium: unlimited daily quota"
+              title={t("nav.premiumTitle")}
             >
               <Crown size={15} aria-hidden />
               <span className="hidden sm:inline">{t("nav.premium")}</span>

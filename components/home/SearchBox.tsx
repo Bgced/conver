@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
+import { useI18n } from "@/lib/i18n";
 
 export interface SearchItem {
   id: string;
@@ -17,6 +18,7 @@ export interface SearchItem {
 }
 
 export function SearchBox({ items }: { items: SearchItem[] }) {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -38,7 +40,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
   return (
     <div className="relative mx-auto w-full max-w-xl">
       <label htmlFor="cari" className="sr-only">
-        Cari tool konversi
+        {t("search.label")}
       </label>
       <div className="flex items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-3 shadow-lg focus-within:border-brand">
         <Search size={18} aria-hidden className="shrink-0 text-muted" />
@@ -52,7 +54,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}
-          placeholder="Mau ngonversi apa? Mis. heic, pdf ke jpg..."
+          placeholder={t("search.placeholder")}
           className="w-full bg-transparent text-base font-semibold text-text placeholder:text-muted/70 focus:outline-none"
         />
         {q && (
@@ -60,7 +62,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
             type="button"
             onClick={() => setQ("")}
             className="rounded-full border-2 border-line px-2 py-0.5 text-xs font-bold text-muted hover:text-text"
-            aria-label="Bersihkan pencarian"
+            aria-label={t("search.clear")}
           >
             <X size={13} aria-hidden />
           </button>
@@ -71,8 +73,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
         <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-2xl border-2 border-line bg-surface-hi shadow-2xl">
           {matches.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted">
-              Nggak ketemu. Coba kata lain, mis. &quot;kompres&quot; atau
-              &quot;excel&quot;.
+              {t("search.empty")}
             </p>
           ) : (
             <ul>

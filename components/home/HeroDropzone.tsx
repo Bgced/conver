@@ -9,6 +9,7 @@
 import { useRef, useState } from "react";
 import { Camera, Loader2 } from "lucide-react";
 import { consumeQuota, recordFiles } from "@/lib/quota";
+import { reportConversion } from "@/lib/stats";
 import { useI18n } from "@/lib/i18n";
 
 const ACCEPT = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".heic", ".heif"];
@@ -29,26 +30,26 @@ export function HeroDropzone() {
     const arr = Array.from(list);
     if (arr.length === 0) return;
     if (arr.length > MAX_FILES) {
-      setErr(`Kebanyakan file. Maksimal ${MAX_FILES} foto sekaligus.`);
+      setErr(t("hero.errMany", { n: MAX_FILES }));
       return;
     }
     for (const f of arr) {
       const ext = f.name.toLowerCase().split(".").pop() ?? "";
       if (!ACCEPT.includes(`.${ext}`)) {
-        setErr(`"${f.name}" bukan format foto yang didukung (JPG, PNG, WebP, HEIC, dan lainnya).`);
+        setErr(t("hero.errExt", { name: f.name }));
         return;
       }
       if (f.size === 0) {
-        setErr(`"${f.name}" kosong, coba pilih file lain ya.`);
+        setErr(t("hero.errEmpty", { name: f.name }));
         return;
       }
       if (f.size > MAX_MB * 1024 * 1024) {
-        setErr(`"${f.name}" kegedean. Maksimal ${MAX_MB} MB per foto.`);
+        setErr(t("hero.errBig", { name: f.name, mb: MAX_MB }));
         return;
       }
     }
     if (!consumeQuota()) {
-      setErr("Kuota gratis hari ini udah habis. Balik besok atau aktifkan Premium ya.");
+      setErr(t("hero.errQuota"));
       return;
     }
     setErr(null);
@@ -72,8 +73,9 @@ export function HeroDropzone() {
       );
       setResult({ url: URL.createObjectURL(out.blob), name: out.name });
       recordFiles(arr.length);
+      void reportConversion(arr.length);
     } catch (e) {
-      setErr(e instanceof Error && e.message ? e.message : "Gagal ngubah foto ke PDF. Coba lagi ya.");
+      setErr(e instanceof Error && e.message ? e.message : t("hero.errFail"));
     } finally {
       setBusy(false);
       setProg(null);
@@ -85,7 +87,7 @@ export function HeroDropzone() {
       <div
         role="button"
         tabIndex={0}
-        aria-label={busy ? "Lagi ngubah foto ke PDF" : "Pilih foto buat dijadikan PDF"}
+        aria-label={busy ? t("hero.ariaBusy") : t("hero.ariaPick")}
         aria-disabled={busy || undefined}
         onClick={() => !busy && inputRef.current?.click()}
         onKeyDown={(e) => {
@@ -147,7 +149,7 @@ export function HeroDropzone() {
       {result && !busy && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
           <p className="text-sm font-bold text-text">
-            PDF ready — {result.name}
+            {t("hero.pdfReady", { name: result.name })}
           </p>
           <a
             href={result.url}

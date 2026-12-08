@@ -23,5 +23,14 @@
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
-	}
+	},
+	"d1_databases": [
+		{
+			// Penghitung konversi global (orang unik per perangkat + total file).
+			// Migrasi: migrations/0001_stats.sql
+			"binding": "STATS_DB",
+			"database_name": "conver-stats",
+			"database_id": "02b9ee2b-3af7-47d7-ab99-44fa6228adee"
+		}
+	]
 }

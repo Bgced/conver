@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "iLikePDF",
-    locale: "id_ID",
+    locale: "en_US",
     url: SITE,
   },
   twitter: { card: "summary_large_image" },
@@ -49,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
       <body className="antialiased">
         {/* mesh blob bergerak pelan: aria-hidden, pointer-events-none, di bawah konten */}
         <div className="mesh" aria-hidden="true">

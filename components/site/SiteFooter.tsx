@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { StatsBar } from "./StatsBar";
 
 export function SiteFooter() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <footer className="mt-14 border-t-2 border-line bg-ink/90">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr]">
@@ -51,7 +51,7 @@ export function SiteFooter() {
                   className="flex items-center gap-1.5 text-muted transition-colors hover:text-text"
                 >
                   <c.icon size={14} aria-hidden />
-                  {c.label}
+                  {lang === "en" ? c.labelEn : c.label}
                 </Link>
               </li>
             ))}

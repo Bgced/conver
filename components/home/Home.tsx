@@ -7,29 +7,31 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
 import type { CatId } from "@/lib/registry/types";
 import { useI18n } from "@/lib/i18n";
+import { toolCopyEn } from "@/lib/i18n-tools";
 import { SearchBox, type SearchItem } from "./SearchBox";
 import { HeroDropzone } from "./HeroDropzone";
 import { PremiumSection } from "@/components/site/PremiumSection";
+import { StatsChip } from "@/components/site/StatsChip";
 
 export type HomeEntry = {
   id: string;
   name: string;
   desc: string;
   cat: CatId;
-  icon: LucideIcon;
 };
 
 export function Home({ entries }: { entries: HomeEntry[] }) {
   const { t, lang } = useI18n();
-  const catLabel = (id: string) => {
-    const c = CATS.find((x) => x.id === id)!;
-    return lang === "en" ? c.labelEn : c.label;
+  const localize = (e: HomeEntry): HomeEntry => {
+    if (lang === "id") return e;
+    const en = toolCopyEn(e.id);
+    return en ? { ...e, name: en.name, desc: en.desc } : e;
   };
-  const searchItems: SearchItem[] = entries.map((e) => ({
+  const items = entries.map(localize);
+  const searchItems: SearchItem[] = items.map((e) => ({
     id: e.id,
     name: e.name,
     desc: e.desc,
@@ -62,12 +64,15 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
           >
             {t("hero.browse")}
           </a>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <StatsChip />
+          </div>
         </div>
 
         <div className="grid gap-4">
           <SearchBox items={searchItems} />
           <div className="grid grid-cols-2 gap-3">
-            {entries.slice(0, 4).map((e) => {
+            {items.slice(0, 4).map((e) => {
               const cat = CATS.find((c) => c.id === e.cat)!;
               return (
                 <Link
@@ -81,7 +86,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
                     className="edge-sm hard-sm grid h-10 w-10 -rotate-6 place-items-center rounded-lg text-lg transition-transform duration-150 group-hover:rotate-0"
                     style={{ background: cat.accent, color: "var(--color-ink)" }}
                   >
-                    <e.icon size={20} aria-hidden />
+                    <cat.icon size={20} aria-hidden />
                   </span>
                   <span className="mt-3 block text-sm font-extrabold leading-snug text-text">
                     {e.name}
@@ -105,7 +110,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
       {/* KATEGORI */}
       <div id="alat" className="scroll-mt-24">
       {CATS.map((cat) => {
-        const list = entries.filter((e) => e.cat === cat.id);
+        const list = items.filter((e) => e.cat === cat.id);
         if (list.length === 0) return null;
         return (
           <section
@@ -151,7 +156,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
                       className="edge-sm hard-sm grid h-10 w-10 shrink-0 -rotate-6 place-items-center rounded-lg transition-transform duration-150 group-hover:rotate-0"
                       style={{ background: cat.accent, color: "var(--color-ink)" }}
                     >
-                      <e.icon size={20} aria-hidden />
+                      <cat.icon size={20} aria-hidden />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-extrabold leading-snug text-text">

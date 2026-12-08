@@ -13,7 +13,6 @@ export default async function HomePage() {
     name: e.name,
     desc: e.desc,
     cat: e.cat,
-    icon: e.icon,
   }));
 
   return (

@@ -1,14 +1,14 @@
 // language: TSX, file: components/site/PremiumSection.tsx, runtime: client.
 // Kartu Premium + pembayaran QRIS (foto QRIS dari public/qris.jpg) + aktivasi kode.
 // Kuota gratis = QUOTA_PER_DAY konversi/hari (lihat lib/quota); Premium = unlimited.
-// Harga & kontak admin dikonfigurasi di lib/quota (PREMIUM_PRICE, ADMIN_CONTACT).
+// Harga & kontak admin dikonfigurasi di lib/quota (PREMIUM_PRICE, ADMIN_*).
+// Semua teks ikut bahasa aktif; format DM ikut bahasa biar admin terima pesan rapi.
 
 "use client";
 
 import { useEffect, useState } from "react";
 import { Check, Crown, QrCode, X, Lock } from "lucide-react";
 import {
-  PREMIUM_PRICE,
   ADMIN_IG,
   ADMIN_WA,
   WA_LINK,
@@ -23,15 +23,8 @@ import {
 import { Copy, MessageCircle, AtSign } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
-const FITUR = [
-  `Konversi unlimited: kuota gratis ${QUOTA_PER_DAY} per hari dilepas`,
-  "Semua 68 alat tetap jalan, tanpa antrian",
-  "Tanpa watermark di hasil unduhan",
-  "Proses tetap di browser kamu, file nggak pernah diunggah",
-];
-
 export function PremiumSection() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [premium, setPremium] = useState(false);
   const [left, setLeft] = useState<number>(QUOTA_PER_DAY);
@@ -78,7 +71,21 @@ export function PremiumSection() {
     }
   }
 
-  const dmFormat = `Pembayaran Premium iLikePDF\nNama: (isi nama kamu)\nID: ${uid}\nNominal: ${PREMIUM_PRICE}\nBukti transfer: (lampirkan gambarnya)`;
+  const price = t("premium.price");
+  const dmFormat = [
+    t("premium.dmHeader"),
+    t("premium.dmName"),
+    t("premium.dmId", { id: uid }),
+    t("premium.dmAmount", { price }),
+    t("premium.dmProof"),
+  ].join("\n");
+
+  const features = [
+    t("premium.feat1", { n: QUOTA_PER_DAY }),
+    t("premium.feat2"),
+    t("premium.feat3"),
+    t("premium.feat4"),
+  ];
 
   async function copyFormat() {
     try {
@@ -125,9 +132,7 @@ export function PremiumSection() {
             {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
           </button>
         </div>
-        <span
-          className="rounded-full border-2 border-brand px-3 py-1 text-xs font-black text-brand"
-        >
+        <span className="rounded-full border-2 border-brand px-3 py-1 text-xs font-black text-brand">
           {premium ? t("premium.active") : t("premium.left", { n: left })}
         </span>
       </div>
@@ -135,20 +140,20 @@ export function PremiumSection() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {/* Kartu gratis */}
         <div className="rounded-3xl border-2 border-line bg-base-deep p-5">
-          <p className="text-sm font-black uppercase tracking-wider text-muted">Gratis</p>
-          <p className="mt-2 text-3xl font-black text-text">Rp0</p>
+          <p className="text-sm font-black uppercase tracking-wider text-muted">{t("premium.free")}</p>
+          <p className="mt-2 text-3xl font-black text-text">{t("premium.freePrice")}</p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             <li className="flex items-start gap-2">
               <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
-              {QUOTA_PER_DAY} konversi per hari
+              {t("premium.perDay", { n: QUOTA_PER_DAY })}
             </li>
             <li className="flex items-start gap-2">
               <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
-              Semua alat, semua format
+              {t("premium.allTools")}
             </li>
             <li className="flex items-start gap-2">
               <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
-              Tanpa akun, tanpa upload
+              {t("premium.noAccount")}
             </li>
           </ul>
         </div>
@@ -156,11 +161,9 @@ export function PremiumSection() {
         {/* Kartu premium */}
         <div className="rounded-3xl border-2 border-brand bg-base-deep p-5">
           <p className="text-sm font-black uppercase tracking-wider text-brand">Premium</p>
-          <p className="mt-2 text-3xl font-black text-text">
-            {PREMIUM_PRICE}
-          </p>
+          <p className="mt-2 text-3xl font-black text-text">{price}</p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
-            {FITUR.map((f) => (
+            {features.map((f) => (
               <li key={f} className="flex items-start gap-2">
                 <Check size={16} color="#e0a526" className="mt-0.5 shrink-0" aria-hidden />
                 {f}
@@ -173,12 +176,12 @@ export function PremiumSection() {
               onClick={() => {
                 deactivatePremium();
                 setPremium(false);
-                setMsg("Premium dinonaktifin. Balik ke kuota harian.");
+                setMsg(t("premium.deactivated"));
                 window.dispatchEvent(new CustomEvent("conver:quota"));
               }}
               className="mt-4 w-full rounded-2xl border-2 border-line bg-surface-hi px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5"
             >
-              Nonaktifkan Premium
+              {t("premium.deactivate")}
             </button>
           ) : (
             <button
@@ -187,7 +190,7 @@ export function PremiumSection() {
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-brand px-4 py-3 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
             >
               <QrCode size={16} aria-hidden />
-              Bayar via QRIS
+              {t("premium.payQris")}
             </button>
           )}
         </div>
@@ -197,13 +200,13 @@ export function PremiumSection() {
       <form onSubmit={activate} className="mt-4 flex flex-wrap items-end gap-3">
         <label className="min-w-[14rem] flex-1">
           <span className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-text">
-            <Lock size={14} aria-hidden /> Kode aktivasi Premium
+            <Lock size={14} aria-hidden /> {t("premium.codeLabel")}
           </span>
           <input
             type="text"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="Dikasih admin setelah bayar"
+            placeholder={t("premium.codePlaceholder")}
             className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-brand focus:outline-none"
           />
         </label>
@@ -211,7 +214,7 @@ export function PremiumSection() {
           type="submit"
           className="rounded-2xl border-2 border-line bg-surface-hi px-4 py-2.5 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
         >
-          Aktifkan
+          {t("premium.activate")}
         </button>
         {msg && <p className="w-full text-sm font-semibold text-brand">{msg}</p>}
       </form>
@@ -222,7 +225,7 @@ export function PremiumSection() {
           className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/80 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Bayar Premium via QRIS"
+          aria-label={t("premium.modal")}
           onClick={() => setOpen(false)}
         >
           <div
@@ -230,18 +233,18 @@ export function PremiumSection() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <span className="text-lg font-extrabold text-text">Bayar via QRIS</span>
+              <span className="text-lg font-extrabold text-text">{t("premium.modal")}</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 className="ml-auto grid h-8 w-8 place-items-center rounded-full border-2 border-line text-text hover:border-brand"
-                aria-label="Tutup"
+                aria-label={t("premium.close")}
               >
                 <X size={16} aria-hidden />
               </button>
             </div>
             <p className="mt-1 text-sm font-semibold text-muted">
-              Sebesar <span className="font-black text-brand">{PREMIUM_PRICE}</span>
+              {t("premium.amount")} <span className="font-black text-brand">{price}</span>
             </p>
 
             <div className="mt-4 rounded-2xl border-2 border-line bg-white p-3">
@@ -250,7 +253,11 @@ export function PremiumSection() {
                   seluruh QR kelihatan tanpa perlu scroll di HP. */}
               <img
                 src="/qris.jpg"
-                alt="QRIS GoPay Merchant BLUEBERRY DIGITAL & KREA buat bayar Premium iLikePDF"
+                alt={
+                  lang === "en"
+                    ? "QRIS GoPay Merchant BLUEBERRY DIGITAL & KREA to pay for iLikePDF Premium"
+                    : "QRIS GoPay Merchant BLUEBERRY DIGITAL & KREA buat bayar Premium iLikePDF"
+                }
                 width={640}
                 height={900}
                 className="mx-auto block h-auto max-h-[52vh] w-auto max-w-full rounded-lg bg-white"
@@ -259,7 +266,7 @@ export function PremiumSection() {
                 onError={() => setQrError(true)}
               />
               <p className="mt-2 text-center text-[0.7rem] font-bold uppercase tracking-wider text-ink/70">
-                scan pakai m-banking atau e-wallet apa pun yang ada QRIS
+                {t("premium.scanHint")}
               </p>
               {qrError && (
                 <a
@@ -268,27 +275,17 @@ export function PremiumSection() {
                   rel="noopener noreferrer"
                   className="mt-2 block text-center text-xs font-black text-[#a16207] underline underline-offset-4"
                 >
-                  QR nggak tampil? Buka gambarnya di tab baru
+                  {t("premium.qrBroken")}
                 </a>
               )}
             </div>
 
             <ol className="mt-4 grid gap-1.5 text-sm font-semibold text-muted">
-              <li>1. Scan gambar di atas, bayar sesuai nominal.</li>
-              <li className="text-text">
-                2. Salin format DM, kirim ke admin bareng bukti transfer:
-              </li>
+              <li>{t("premium.step1")}</li>
+              <li className="text-text">{t("premium.step2")}</li>
             </ol>
-            <div className="mt-1 rounded-xl border-2 border-line bg-base-deep p-3 font-mono text-xs leading-relaxed text-muted">
-              Pembayaran Premium iLikePDF
-              <br />
-              Nama: (isi nama kamu)
-              <br />
-              ID: {uid}
-              <br />
-              Nominal: {PREMIUM_PRICE}
-              <br />
-              Bukti transfer: (lampirkan gambarnya)
+            <div className="mt-1 whitespace-pre-line rounded-xl border-2 border-line bg-base-deep p-3 font-mono text-xs leading-relaxed text-muted">
+              {dmFormat}
             </div>
             <button
               type="button"
@@ -296,7 +293,7 @@ export function PremiumSection() {
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
             >
               {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
-              {copied ? "Format tersalin" : "Salin format DM pembayaran"}
+              {copied ? t("premium.copied") : t("premium.copyFormat")}
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <a
@@ -304,23 +301,23 @@ export function PremiumSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-brand px-3 py-2 text-xs font-black text-ink transition-all hover:-translate-y-0.5"
-                title={`Chat admin di WA ${ADMIN_WA}`}
+                title={t("premium.waTitle", { n: ADMIN_WA })}
               >
-                <MessageCircle size={14} aria-hidden /> WA {ADMIN_WA}
+                <MessageCircle size={14} aria-hidden /> {t("premium.contactWa", { n: ADMIN_WA })}
               </a>
               <a
                 href={IG_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
-                title={`DM admin di IG ${ADMIN_IG}`}
+                title={t("premium.igTitle", { n: ADMIN_IG })}
               >
-                <AtSign size={14} aria-hidden /> IG {ADMIN_IG.replace("@", "")}
+                <AtSign size={14} aria-hidden /> {t("premium.contactIg", { n: ADMIN_IG.replace("@", "") })}
               </a>
             </div>
             <ol className="mt-3 grid gap-1.5 text-sm font-semibold text-muted">
-              <li className="text-text">3. Admin balas kasih kode aktivasi.</li>
-              <li className="text-text">4. Masukin kode di kolom aktivasi, kelar.</li>
+              <li className="text-text">{t("premium.step3")}</li>
+              <li className="text-text">{t("premium.step4")}</li>
             </ol>
           </div>
         </div>
