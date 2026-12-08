@@ -112,7 +112,7 @@ export function HeroDropzone() {
       >
         <span
           aria-hidden
-          className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-ink bg-brand shadow-lg transition-transform group-hover:rotate-12 group-hover:scale-110"
+          className="edge-sm hard-sm grid h-14 w-14 place-items-center rounded-2xl bg-brand transition-transform group-hover:rotate-12 group-hover:scale-110"
         >
           {busy ? (
             <Loader2 size={26} aria-hidden color="var(--color-ink)" className="animate-spin" />

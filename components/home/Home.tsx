@@ -61,17 +61,14 @@ export async function Home() {
                   key={e.id}
                   href={`/${e.id}`}
                   className="tool-card card-chunky rounded-3xl p-4"
-                  style={{
-                    ["--accent" as string]: cat.accent,
-                    background: `color-mix(in srgb, ${cat.accent} 10%, var(--color-surface))`,
-                  }}
+                  style={{ ["--accent" as string]: cat.accent }}
                 >
                   <span
                     aria-hidden
-                    className="grid h-10 w-10 place-items-center rounded-xl border-2 text-lg"
-                    style={{ borderColor: cat.accent, background: "var(--color-base-deep)" }}
+                    className="edge-sm hard-sm grid h-10 w-10 -rotate-6 place-items-center rounded-lg text-lg transition-transform duration-150 group-hover:rotate-0"
+                    style={{ background: cat.accent, color: "var(--color-ink)" }}
                   >
-                    <e.icon size={20} color={cat.accent} aria-hidden />
+                    <e.icon size={20} aria-hidden />
                   </span>
                   <span className="mt-3 block text-sm font-extrabold leading-snug text-text">
                     {e.name}
@@ -110,19 +107,15 @@ export async function Home() {
             id={`cat-${cat.id}`}
             className="mt-12 scroll-mt-24 rounded-3xl border-[3px] p-4 sm:p-5"
             style={{
-              borderColor: cat.accent,
-              background: `color-mix(in srgb, ${cat.accent} 12%, var(--color-base))`,
+              borderColor: `color-mix(in srgb, ${cat.accent} 50%, var(--color-ink))`,
+              background: `color-mix(in srgb, ${cat.accent} 5%, var(--color-base))`,
             }}
           >
             <div className="flex flex-wrap items-center gap-3">
               <span
                 aria-hidden
-                className="grid h-11 w-11 place-items-center rounded-2xl border-2 text-xl"
-                style={{
-                  borderColor: cat.accent,
-                  background: `color-mix(in srgb, ${cat.accent} 18%, var(--color-base-deep))`,
-                  color: cat.accent,
-                }}
+                className="edge-sm hard-sm grid h-11 w-11 -rotate-6 place-items-center rounded-xl text-xl"
+                style={{ background: cat.accent, color: "var(--color-ink)" }}
               >
                 <cat.icon size={22} aria-hidden />
               </span>
@@ -131,8 +124,8 @@ export async function Home() {
                 <p className="text-sm font-semibold text-muted">{cat.headline}</p>
               </div>
               <span
-                className="ml-auto rounded-full border-2 border-ink px-3 py-1 text-xs font-black text-ink"
-                style={{ background: cat.accent }}
+                className="edge-sm hard-sm ml-auto rounded-full px-3 py-1 font-mono text-xs font-black"
+                style={{ background: cat.accent, color: "var(--color-ink)" }}
               >
                 {list.length} alat
               </span>
@@ -144,22 +137,15 @@ export async function Home() {
                   key={e.id}
                   href={`/${e.id}`}
                   className="tool-card card-chunky group rounded-3xl p-4"
-                  style={{
-                    ["--accent" as string]: cat.accent,
-                    background: `color-mix(in srgb, ${cat.accent} 8%, var(--color-surface))`,
-                  }}
+                  style={{ ["--accent" as string]: cat.accent }}
                 >
                   <span className="flex items-start gap-3">
                     <span
                       aria-hidden
-                      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 transition-transform group-hover:-rotate-6 group-hover:scale-110"
-                      style={{
-                        borderColor: cat.accent,
-                        background: `color-mix(in srgb, ${cat.accent} 16%, var(--color-base-deep))`,
-                        color: cat.accent,
-                      }}
+                      className="edge-sm hard-sm grid h-10 w-10 shrink-0 -rotate-6 place-items-center rounded-lg transition-transform duration-150 group-hover:rotate-0"
+                      style={{ background: cat.accent, color: "var(--color-ink)" }}
                     >
-                      <e.icon size={20} color={cat.accent} aria-hidden />
+                      <e.icon size={20} aria-hidden />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-extrabold leading-snug text-text">
@@ -184,7 +170,7 @@ export async function Home() {
 function Sticker({ children, tone }: { children: ReactNode; tone: string }) {
   return (
     <span
-      className="inline-block -rotate-2 rounded-xl border-2 border-ink px-3 py-1 text-xs font-black"
+      className="hard-sm inline-block -rotate-2 rounded-xl border-2 border-ink px-3 py-1 text-xs font-black"
       style={{ background: tone, color: "var(--color-ink)" }}
     >
       {children}

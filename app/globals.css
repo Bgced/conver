@@ -170,6 +170,15 @@
 
 /* ── Komponen reusable ──────────────────────────────────────────────────────── */
 
+/* Sticker chunky ala referensi: garis ink + bayangan keras tanpa blur.
+   Warna dipasang sebagai ISI SOLID elemen kecil (ikon, chip, tombol),
+   bukan sebagai wash di latar besar: latar besar dengan alpha rendah kebaca
+   "kotor" di IPS dan bikin banding di OLED. */
+.edge { border: 3px solid var(--color-ink); }
+.edge-sm { border: 2px solid var(--color-ink); }
+.hard { box-shadow: 6px 6px 0 var(--color-ink); }
+.hard-sm { box-shadow: 4px 4px 0 var(--color-ink); }
+
 /* Kartu chunky: surface gelap + border tebal warna kategori (--accent di-inject) */
 .card-chunky {
   background: var(--color-surface);
