@@ -45,17 +45,17 @@
   --color-text: #f1f0e9;        /* teks utama di atas base (15.9:1) */
   --color-muted: #bfbdb2;       /* teks sekunder di atas base (~9.8:1) */
   --color-ink: #14130f;         /* teks sticker di atas aksen terang */
-  --color-danger: #f0c47e;      /* teks error: amber terang (~11.3:1), tanpa merah */
-  --color-success: #79d6a6;
-  --color-brand: #c9a227;       /* kuningan: blok kuota, tombol utama */
-  --color-brand-deep: #6d5612;  /* kuningan gelap: hover / strip ticker / isi habis */
-  --color-brand-tint: #241d0c;  /* latar bernada kuningan di kotak brand */
-  --color-atur: #c9a227;
-  --color-dari: #2e9e8f;
-  --color-ke: #5b8fd6;
-  --color-excel: #8fb63d;
-  --color-gambar: #3fb0c0;
-  --color-dokumen: #d6cdb8;
+  --color-danger: #ffc861;      /* teks error: amber terang (~13:1), tanpa merah */
+  --color-success: #4ade80;
+  --color-brand: #e0a526;       /* kuningan cerah: blok kuota, tombol utama */
+  --color-brand-deep: #6d5612;  /* kuningan gelap: strip ticker / isi habis */
+  --color-brand-tint: #2b2210;  /* latar bernada kuningan di kotak brand */
+  --color-atur: #e0a526;
+  --color-dari: #14b8a6;
+  --color-ke: #3b82f6;
+  --color-excel: #a3d61e;
+  --color-gambar: #22b8d6;
+  --color-dokumen: #e8dcc2;
 }
 
 :root {
@@ -63,19 +63,19 @@
      Tiap var dipakai sebagai background-image, jadi dibungkus linear-gradient
      dengan stop yang sama; hasilnya datar, satu warna.
      Strategi teks di atasnya (kontras ke ink #14130f, target AA >= 4.5:1):
-     atur    #c9a227 : 7.7:1  -> teks ink
-     dari    #2e9e8f : 5.6:1  -> teks ink
-     ke      #5b8fd6 : 5.6:1  -> teks ink
-     excel   #8fb63d : 7.3:1  -> teks ink
-     gambar  #3fb0c0 : 7.2:1  -> teks ink
-     dokumen #d6cdb8 : 11.7:1 -> teks ink
+     atur    #e0a526 : 8.4:1  -> teks ink
+     dari    #14b8a6 : 7.4:1  -> teks ink
+     ke      #3b82f6 : 5.0:1  -> teks ink
+     excel   #a3d61e : 10.7:1 -> teks ink
+     gambar  #22b8d6 : 7.8:1  -> teks ink
+     dokumen #e8dcc2 : 13.5:1 -> teks ink
      Semua pemakaian = tombol/chip bold besar, jadi sisi aman. */
-  --grad-atur: linear-gradient(#c9a227, #c9a227);
-  --grad-dari: linear-gradient(#2e9e8f, #2e9e8f);
-  --grad-ke: linear-gradient(#5b8fd6, #5b8fd6);
-  --grad-excel: linear-gradient(#8fb63d, #8fb63d);
-  --grad-gambar: linear-gradient(#3fb0c0, #3fb0c0);
-  --grad-dokumen: linear-gradient(#d6cdb8, #d6cdb8);
+  --grad-atur: linear-gradient(#e0a526, #e0a526);
+  --grad-dari: linear-gradient(#14b8a6, #14b8a6);
+  --grad-ke: linear-gradient(#3b82f6, #3b82f6);
+  --grad-excel: linear-gradient(#a3d61e, #a3d61e);
+  --grad-gambar: linear-gradient(#22b8d6, #22b8d6);
+  --grad-dokumen: linear-gradient(#e8dcc2, #e8dcc2);
 }
 
 @layer base {
@@ -106,15 +106,19 @@
   .mesh .blob {
     position: absolute;
     border-radius: 9999px;
-    opacity: 0.05;
+    opacity: 0.07;
   }
-  /* Ambient: SATU blob kuningan, opacity rendah. Opacity 0.05 dipilih biar:
-     - AMOLED: bara kuningan 5% di atas #131311 masih jauh dari "nyala", jadi
-       nggak ada halo di sekitar blob.
-     - IPS: ngangkat sedikit area atas tanpa bikin banding.
-     Jangan naikkan opacity / tambah hue lain (bikin cast warna + haloes). */
-  .mesh .b1 { width: 54rem; height: 54rem; top: -20rem; left: -16rem; background: radial-gradient(circle, #c9a227 0%, transparent 68%); animation: drift-a 46s ease-in-out infinite alternate; }
+  /* Ambient: DUA blob, kuningan + teal, opacity rendah (0.07 / 0.05). Dua hue
+     dipakai balik lagi karena satu blob kuningan bikin halaman kebaca "abu";
+     tapi opacity-nya tetap di bawah 0.08 biar:
+     - AMOLED: bara warna 5-7% di atas #131311 masih jauh dari "nyala",
+       nggak ada halo di tepi blob.
+     - IPS: ngangkat warna halaman tanpa banding (radial udah halus, tanpa blur).
+     Jangan naikkan opacity lewat 0.10 atau tambah hue ketiga. */
+  .mesh .b1 { width: 54rem; height: 54rem; top: -20rem; left: -16rem; background: radial-gradient(circle, #e0a526 0%, transparent 68%); animation: drift-a 46s ease-in-out infinite alternate; }
+  .mesh .b2 { width: 44rem; height: 44rem; bottom: -16rem; right: 6%; opacity: 0.05; background: radial-gradient(circle, #14b8a6 0%, transparent 70%); animation: drift-c 52s ease-in-out infinite alternate; }
   @keyframes drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(64px, 46px, 0) scale(1.1); } }
+  @keyframes drift-c { from { transform: translate3d(0, 0, 0) scale(0.96); } to { transform: translate3d(46px, -54px, 0) scale(1.08); } }
 
   /* Grain tipis: tekstur biar warna pekat nggak datar.
      FIX FPS: mix-blend-mode: overlay di layer fixed full-viewport bikin seluruh

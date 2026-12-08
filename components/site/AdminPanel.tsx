@@ -99,7 +99,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
               aria-label="Salin ID perangkat"
               title="Salin ID perangkat"
             >
-              {copied === "uid" ? <Check size={14} color="#79d6a6" aria-hidden /> : <Copy size={14} aria-hidden />}
+              {copied === "uid" ? <Check size={14} color="#4ade80" aria-hidden /> : <Copy size={14} aria-hidden />}
             </button>
           </div>
         </div>
@@ -141,7 +141,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                 aria-label="Salin kode aktivasi"
                 title="Salin kode aktivasi"
               >
-                {copied === "code" ? <Check size={14} color="#79d6a6" aria-hidden /> : <Copy size={14} aria-hidden />}
+                {copied === "code" ? <Check size={14} color="#4ade80" aria-hidden /> : <Copy size={14} aria-hidden />}
               </button>
             </div>
             <p className="mt-2 text-xs font-semibold text-muted">

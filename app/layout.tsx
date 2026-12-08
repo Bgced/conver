@@ -53,6 +53,7 @@ export default function RootLayout({
         {/* mesh blob bergerak pelan: aria-hidden, pointer-events-none, di bawah konten */}
         <div className="mesh" aria-hidden="true">
           <span className="blob b1" />
+          <span className="blob b2" />
         </div>
         <div className="relative z-10">{children}</div>
       </body>

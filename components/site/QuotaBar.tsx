@@ -81,7 +81,7 @@ export function QuotaBar() {
           className="flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text"
           title="Salin User ID buat daftar Premium"
         >
-          {copied ? <Check size={13} color="#79d6a6" aria-hidden /> : <Copy size={13} aria-hidden />}
+          {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
           <span className="hidden sm:inline">ID {uid}</span>
           <span className="sm:hidden">{uid.replace("IKP-", "")}</span>
         </button>

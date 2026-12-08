@@ -27,9 +27,9 @@ export async function Home() {
       <section className="grid items-center gap-8 lg:grid-cols-2">
         <div>
           <div className="flex flex-wrap gap-2">
-            <Sticker tone="#3fb0c0">gratis tanpa akun</Sticker>
-            <Sticker tone="#8fb63d">tanpa upload</Sticker>
-            <Sticker tone="#c9a227">{slugs.length} alat</Sticker>
+            <Sticker tone="#22b8d6">gratis tanpa akun</Sticker>
+            <Sticker tone="#a3d61e">tanpa upload</Sticker>
+            <Sticker tone="#e0a526">{slugs.length} alat</Sticker>
           </div>
           <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight text-text sm:text-5xl">
             Ubah file jadi format lain,{" "}
@@ -102,12 +102,24 @@ export async function Home() {
         const list = entries.filter((e) => e.cat === cat.id);
         if (list.length === 0) return null;
         return (
-          <section key={cat.id} id={`cat-${cat.id}`} className="mt-12 scroll-mt-24">
+          <section
+            key={cat.id}
+            id={`cat-${cat.id}`}
+            className="mt-12 scroll-mt-24 rounded-3xl border-2 p-4 sm:p-5"
+            style={{
+              borderColor: `color-mix(in srgb, ${cat.accent} 60%, transparent)`,
+              background: `color-mix(in srgb, ${cat.accent} 7%, var(--color-base))`,
+            }}
+          >
             <div className="flex flex-wrap items-center gap-3">
               <span
                 aria-hidden
                 className="grid h-11 w-11 place-items-center rounded-2xl border-2 text-xl"
-                style={{ borderColor: cat.accent, background: "var(--color-surface-hi)" }}
+                style={{
+                  borderColor: cat.accent,
+                  background: `color-mix(in srgb, ${cat.accent} 18%, var(--color-base-deep))`,
+                  color: cat.accent,
+                }}
               >
                 <cat.icon size={22} aria-hidden />
               </span>
@@ -135,7 +147,11 @@ export async function Home() {
                     <span
                       aria-hidden
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 transition-transform group-hover:-rotate-6 group-hover:scale-110"
-                      style={{ borderColor: cat.accent, background: "var(--color-base-deep)" }}
+                      style={{
+                        borderColor: cat.accent,
+                        background: `color-mix(in srgb, ${cat.accent} 16%, var(--color-base-deep))`,
+                        color: cat.accent,
+                      }}
                     >
                       <e.icon size={20} color={cat.accent} aria-hidden />
                     </span>

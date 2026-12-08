@@ -89,7 +89,7 @@ export function PremiumSection() {
           aria-hidden
           className="grid h-11 w-11 place-items-center rounded-2xl border-2 border-brand bg-base-deep"
         >
-          <Crown size={22} color="#c9a227" aria-hidden />
+          <Crown size={22} color="#e0a526" aria-hidden />
         </span>
         <div>
           <h2 className="text-xl font-extrabold text-text">Premium</h2>
@@ -110,7 +110,7 @@ export function PremiumSection() {
             aria-label="Salin format DM pembayaran"
             title="Salin format DM pembayaran (ID + nominal)"
           >
-            {copied ? <Check size={13} color="#79d6a6" aria-hidden /> : <Copy size={13} aria-hidden />}
+            {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
           </button>
         </div>
         <span
@@ -127,15 +127,15 @@ export function PremiumSection() {
           <p className="mt-2 text-3xl font-black text-text">Rp0</p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             <li className="flex items-start gap-2">
-              <Check size={16} color="#8fb63d" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
               {QUOTA_PER_DAY} konversi per hari
             </li>
             <li className="flex items-start gap-2">
-              <Check size={16} color="#8fb63d" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
               Semua alat, semua format
             </li>
             <li className="flex items-start gap-2">
-              <Check size={16} color="#8fb63d" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
               Tanpa akun, tanpa upload
             </li>
           </ul>
@@ -150,7 +150,7 @@ export function PremiumSection() {
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             {FITUR.map((f) => (
               <li key={f} className="flex items-start gap-2">
-                <Check size={16} color="#c9a227" className="mt-0.5 shrink-0" aria-hidden />
+                <Check size={16} color="#e0a526" className="mt-0.5 shrink-0" aria-hidden />
                 {f}
               </li>
             ))}
@@ -265,7 +265,7 @@ export function PremiumSection() {
               onClick={copyFormat}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
             >
-              {copied ? <Check size={13} color="#79d6a6" aria-hidden /> : <Copy size={13} aria-hidden />}
+              {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
               {copied ? "Format tersalin" : "Salin format DM pembayaran"}
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">
