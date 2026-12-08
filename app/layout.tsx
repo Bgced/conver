@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
+import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -20,14 +21,14 @@ const SITE = SITE_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "iLikePDF, konversi file & foto ke PDF di browser",
+    default: "iLikePDF, convert files and photos to PDF in your browser",
     template: "%s | iLikePDF",
   },
   description:
-    "Ubah foto jadi PDF, PDF jadi gambar atau teks, gabung PDF, HEIC ke JPG, Excel ke PDF, dan puluhan konversi lain. Semua jalan di browser kamu sendiri, tanpa upload.",
+    "Turn photos into PDF, PDF into images or text, merge PDFs, HEIC to JPG, Excel to PDF, and dozens of other conversions. Everything runs in your own browser, nothing is uploaded.",
   applicationName: "iLikePDF",
   alternates: { canonical: "/" },
-  keywords: ["konversi pdf", "foto ke pdf", "heic ke jpg", "excel ke pdf", "ocr", "tanpa upload"],
+  keywords: ["pdf converter", "photo to pdf", "heic to jpg", "excel to pdf", "ocr", "no upload"],
   openGraph: {
     type: "website",
     siteName: "iLikePDF",
@@ -55,7 +56,9 @@ export default function RootLayout({
           <span className="blob b1" />
           <span className="blob b2" />
         </div>
-        <div className="relative z-10">{children}</div>
+        <div className="relative z-10">
+          <LangProvider>{children}</LangProvider>
+        </div>
       </body>
     </html>
   );

@@ -7,8 +7,10 @@
 
 import { useEffect, useState } from "react";
 import { getQuota, QUOTA_PER_DAY } from "@/lib/quota";
+import { useI18n } from "@/lib/i18n";
 
 export function QuotaChip() {
+  const { t } = useI18n();
   const [q, setQ] = useState<{ used: number; left: number; unlimited: boolean } | null>(null);
 
   useEffect(() => {
@@ -37,14 +39,14 @@ export function QuotaChip() {
     <span
       className="shrink-0 rounded-full border-2 border-ink px-3 py-1 text-xs font-black"
       style={{ background: bg, color: fg }}
-      title={
-        unlimited
-          ? "Premium aktif: kuota harian unlimited"
-          : `Kuota konversi gratis ${QUOTA_PER_DAY} per hari, reset tiap tanggal ganti`
-      }
+      title={unlimited ? t("quota.titlePremium") : t("quota.title", { max: QUOTA_PER_DAY })}
     >
-      {unlimited ? "Premium: unlimited" : `Kuota hari ini: ${used}/${QUOTA_PER_DAY}`}
-      {habis ? " · habis" : ""}
+      {unlimited
+        ? t("quota.unlimited")
+        : habis
+          ? t("quota.empty", { n: used, max: QUOTA_PER_DAY })
+          : t("quota.label", { n: used, max: QUOTA_PER_DAY })}
+      {habis ? ` · ${t("quota.used")}` : ""}
     </span>
   );
 }

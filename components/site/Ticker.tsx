@@ -6,21 +6,14 @@
 
 "use client";
 
-const ITEMS = [
-  `Gratis ${15} konversi tiap hari`,
-  "File diproses di browser kamu, nggak pernah diunggah",
-  "Premium unlimited Rp15.000 / bulan",
-  "68 alat konversi lengkap di satu tempat",
-  "Bantuan: Cedric — WA 081218554350",
-  "Instagram: @cekaaell",
-];
+import { useI18n } from "@/lib/i18n";
 
-function Group({ hidden = false }: { hidden?: boolean }) {
+function Group({ items, hidden = false }: { items: string[]; hidden?: boolean }) {
   return (
     <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={hidden || undefined}>
-      {ITEMS.map((t) => (
-        <span key={t} className="flex shrink-0 items-center gap-8 whitespace-nowrap">
-          {t}
+      {items.map((text) => (
+        <span key={text} className="flex shrink-0 items-center gap-8 whitespace-nowrap">
+          {text}
           <span aria-hidden className="opacity-70">
             ·
           </span>
@@ -31,11 +24,21 @@ function Group({ hidden = false }: { hidden?: boolean }) {
 }
 
 export function Ticker() {
+  const { t } = useI18n();
+  const items = [
+    t("ticker.1", { n: 15 }),
+    t("ticker.2"),
+    t("ticker.3"),
+    t("ticker.4"),
+    t("ticker.5"),
+    t("ticker.6"),
+  ];
+
   return (
     <div className="ticker relative border-b-2 border-line bg-brand text-ink">
       <div className="ticker-track py-1.5 pl-4 text-xs font-black uppercase tracking-wide">
-        <Group />
-        <Group hidden />
+        <Group items={items} />
+        <Group items={items} hidden />
       </div>
     </div>
   );

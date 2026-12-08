@@ -9,12 +9,14 @@
 import { useRef, useState } from "react";
 import { Camera, Loader2 } from "lucide-react";
 import { consumeQuota, recordFiles } from "@/lib/quota";
+import { useI18n } from "@/lib/i18n";
 
 const ACCEPT = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".heic", ".heif"];
 const MAX_FILES = 60;
 const MAX_MB = 80;
 
 export function HeroDropzone() {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -121,14 +123,14 @@ export function HeroDropzone() {
           )}
         </span>
         <p className="text-lg font-extrabold text-text">
-          {busy ? "Ngubah foto ke PDF…" : "Tarik foto ke sini"}
+          {busy ? t("hero.busy") : t("hero.drop")}
         </p>
         <p className="text-sm font-semibold text-muted">
           {busy
             ? prog
-              ? `${prog.done} dari ${prog.total} foto masuk PDF, hasilnya langsung keunduh`
-              : "Bentar ya, lagi diproses"
-            : "atau klik buat pilih dari galeri, JPG/PNG/WebP/HEIC bebas"}
+              ? `${prog.done}/${prog.total}`
+              : t("hero.busy")
+            : t("hero.choose")}
         </p>
         <input
           ref={inputRef}
@@ -145,14 +147,14 @@ export function HeroDropzone() {
       {result && !busy && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
           <p className="text-sm font-bold text-text">
-            PDF siap — {result.name}
+            PDF ready — {result.name}
           </p>
           <a
             href={result.url}
             download={result.name}
             className="rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
           >
-            Unduh PDF
+            {t("ws.download")}
           </a>
           <button
             type="button"
@@ -162,7 +164,7 @@ export function HeroDropzone() {
             }}
             className="rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-sm font-bold text-text transition-all hover:-translate-y-0.5"
           >
-            Buang
+            {t("ws.reset")}
           </button>
         </div>
       )}

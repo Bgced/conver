@@ -1,19 +1,34 @@
-// language: TSX, file: components/home/Home.tsx, runtime: server component.
-// Homepage: hero foto->PDF + dropzone handoff, baris sticker, pencarian (client),
-// 6 seksi kategori dari registry (kartu chunky bounce), blok SEO.
-// Data tool di-load server via registry; ke client cuma lewat props ringan.
+// language: TSX, file: components/home/Home.tsx, runtime: client.
+// Homepage: hero + dropzone handoff, sticker, pencarian, 6 seksi kategori, blok SEO.
+// Data tool di-load server (app/page.tsx) lalu dikirim lewat props, karena teks di
+// sini harus bisa ditukar bahasa di client sesuai setelan browser.
+
+"use client";
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
-import { allSlugs, loadEntry } from "@/lib/registry";
+import type { CatId } from "@/lib/registry/types";
+import { useI18n } from "@/lib/i18n";
 import { SearchBox, type SearchItem } from "./SearchBox";
 import { HeroDropzone } from "./HeroDropzone";
 import { PremiumSection } from "@/components/site/PremiumSection";
 
-export async function Home() {
-  const slugs = await allSlugs();
-  const entries = await Promise.all(slugs.map((id) => loadEntry(id)));
+export type HomeEntry = {
+  id: string;
+  name: string;
+  desc: string;
+  cat: CatId;
+  icon: LucideIcon;
+};
+
+export function Home({ entries }: { entries: HomeEntry[] }) {
+  const { t, lang } = useI18n();
+  const catLabel = (id: string) => {
+    const c = CATS.find((x) => x.id === id)!;
+    return lang === "en" ? c.labelEn : c.label;
+  };
   const searchItems: SearchItem[] = entries.map((e) => ({
     id: e.id,
     name: e.name,
@@ -27,27 +42,25 @@ export async function Home() {
       <section className="grid items-center gap-8 lg:grid-cols-2">
         <div>
           <div className="flex flex-wrap gap-2">
-            <Sticker tone="#22b8d6">gratis tanpa akun</Sticker>
-            <Sticker tone="#a3d61e">tanpa upload</Sticker>
-            <Sticker tone="#e0a526">{slugs.length} alat</Sticker>
+            <Sticker tone="#22b8d6">{t("hero.sticker1")}</Sticker>
+            <Sticker tone="#a3d61e">{t("hero.sticker2")}</Sticker>
+            <Sticker tone="#e0a526">{t("home.count", { n: entries.length })}</Sticker>
           </div>
           <h1 className="mt-4 text-4xl font-black leading-[1.2] tracking-tight text-text sm:text-5xl">
-            Ubah file jadi format lain,{" "}
-            <span className="mt-2 inline-block rounded-xl bg-brand px-2.5 py-1 text-ink">tanpa ribet.</span>
+            {t("hero.h1a")}{" "}
+            <span className="mt-2 inline-block rounded-xl bg-brand px-2.5 py-1 text-ink">{t("hero.h1b")}</span>
           </h1>
           <p className="mt-4 max-w-lg text-base font-semibold leading-relaxed text-muted">
-            Foto ke PDF, PDF ke Word, HEIC ke JPG, Excel ke CSV, dan banyak
-            lagi. Semua diproses di browser kamu, jadi file nggak pernah
-            diunggah ke server mana pun.
+            {t("hero.p")}
           </p>
           <div className="mt-6">
             <HeroDropzone />
           </div>
           <a
-            href="#cat-atur"
+            href="#alat"
             className="mt-4 inline-block rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
           >
-            Jelajahi semua alat ↓
+            {t("hero.browse")}
           </a>
         </div>
 
@@ -84,17 +97,9 @@ export async function Home() {
       {/* INTRO SEO */}
       <section className="mt-12 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <p className="leading-relaxed text-muted">
-          <strong className="text-text">iLikePDF</strong> adalah konverter file
-          serba bisa buat kamu yang butuh hasil cepat tanpa repot install aplikasi.
-          Dari menggabungkan PDF tugas, mengubah foto iPhone jadi JPG, sampai
-          memindahkan data Excel ke JSON, semuanya beres dalam hitungan detik
-          langsung di halaman browser.
+          <strong className="text-text">iLikePDF</strong> {t("home.intro1")}
         </p>
-        <p className="mt-3 leading-relaxed text-muted">
-          Nggak ada file yang dikirim ke internet: proses konversinya jalan di
-          perangkat kamu, cocok buat dokumen rahasia, skripsi, atau data kantor.
-          Gratis, tanpa batas watermark, dan bisa dipakai dari HP maupun laptop.
-        </p>
+        <p className="mt-3 leading-relaxed text-muted">{t("home.intro2")}</p>
       </section>
 
       {/* KATEGORI */}
@@ -121,14 +126,14 @@ export async function Home() {
                 <cat.icon size={22} aria-hidden />
               </span>
               <div>
-                <h2 className="text-xl font-extrabold text-text">{cat.label}</h2>
-                <p className="text-sm font-semibold text-muted">{cat.headline}</p>
+                <h2 className="text-xl font-extrabold text-text">{lang === "en" ? cat.labelEn : cat.label}</h2>
+                <p className="text-sm font-semibold text-muted">{lang === "en" ? cat.headlineEn : cat.headline}</p>
               </div>
               <span
                 className="edge-sm hard-sm ml-auto rounded-full px-3 py-1 font-mono text-xs font-black"
                 style={{ background: cat.accent, color: "var(--color-ink)" }}
               >
-                {list.length} alat
+                {t("home.count", { n: list.length })}
               </span>
             </div>
 

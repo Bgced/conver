@@ -9,8 +9,10 @@
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { getQuota, getUserId, QUOTA_PER_DAY } from "@/lib/quota";
+import { useI18n } from "@/lib/i18n";
 
 export function QuotaBar() {
+  const { t } = useI18n();
   const [q, setQ] = useState<{ used: number; left: number; unlimited: boolean } | null>(null);
   const [uid, setUid] = useState("IKP-????-????");
   const [copied, setCopied] = useState(false);
@@ -52,19 +54,19 @@ export function QuotaBar() {
             color: habis ? "#f6edda" : "var(--color-ink)",
             boxShadow: "2px 2px 0 var(--color-ink)",
           }}
-          title={
-            unlimited
-              ? "Premium aktif: kuota harian unlimited"
-              : `Kuota konversi gratis ${QUOTA_PER_DAY} per hari, reset tiap tanggal ganti`
-          }
+          title={unlimited ? t("quota.titlePremium") : t("quota.title", { max: QUOTA_PER_DAY })}
         >
-          {unlimited ? "Premium: unlimited" : habis ? `Kuota habis: ${used}/${QUOTA_PER_DAY}` : `Kuota hari ini: ${used}/${QUOTA_PER_DAY}`}
+          {unlimited
+            ? t("quota.unlimited")
+            : habis
+              ? t("quota.empty", { n: used, max: QUOTA_PER_DAY })
+              : t("quota.label", { n: used, max: QUOTA_PER_DAY })}
         </span>
 
         <div
           className="h-3 min-w-14 flex-1 overflow-hidden rounded-full border-2 border-line bg-surface-hi"
           role="progressbar"
-          aria-label="Kuota terpakai hari ini"
+          aria-label={t("quota.barLabel")}
           aria-valuemin={0}
           aria-valuemax={QUOTA_PER_DAY}
           aria-valuenow={unlimited ? 0 : used}
@@ -79,7 +81,7 @@ export function QuotaBar() {
           type="button"
           onClick={copyId}
           className="flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text"
-          title="Salin User ID buat daftar Premium"
+          title={t("quota.copyIdTitle")}
         >
           {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
           <span className="hidden sm:inline">ID {uid}</span>

@@ -21,6 +21,7 @@ import {
   deactivatePremium,
 } from "@/lib/quota";
 import { Copy, MessageCircle, AtSign } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 const FITUR = [
   `Konversi unlimited: kuota gratis ${QUOTA_PER_DAY} per hari dilepas`,
@@ -30,6 +31,7 @@ const FITUR = [
 ];
 
 export function PremiumSection() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [premium, setPremium] = useState(false);
   const [left, setLeft] = useState<number>(QUOTA_PER_DAY);
@@ -63,16 +65,16 @@ export function PremiumSection() {
   function activate(e: React.FormEvent) {
     e.preventDefault();
     if (!code.trim()) {
-      setMsg("Kode aktivasinya masih kosong.");
+      setMsg(t("premium.codeEmpty"));
       return;
     }
     if (activatePremium(code)) {
-      setMsg("Premium aktif. Kuota harian jadi unlimited di perangkat ini.");
+      setMsg(t("premium.codeOk"));
       setCode("");
       setPremium(true);
       window.dispatchEvent(new CustomEvent("conver:quota"));
     } else {
-      setMsg(`Kode nggak cocok sama ID perangkat ini (${getUserId()}). Cek lagi atau minta ke admin.`);
+      setMsg(t("premium.codeBad", { id: getUserId() }));
     }
   }
 
@@ -102,23 +104,23 @@ export function PremiumSection() {
           <Crown size={22} color="#e0a526" aria-hidden />
         </span>
         <div>
-          <h2 className="text-xl font-extrabold text-text">Premium</h2>
+          <h2 className="text-xl font-extrabold text-text">{t("nav.premium")}</h2>
           <p className="text-sm font-semibold text-muted">
-            Kuota harian {QUOTA_PER_DAY} konversi gratis. Mau unlimited? Ambil Premium.
+            {t("premium.sub", { n: QUOTA_PER_DAY })}
           </p>
         </div>
         <div
           className="ml-auto flex items-center gap-2 rounded-2xl border-2 border-line bg-base-deep px-3 py-1.5"
-          title="ID ini yang kamu kirim ke admin setelah bayar QRIS"
+          title={t("premium.idTitle")}
         >
-          <span className="text-xs font-black uppercase tracking-wider text-muted">ID kamu</span>
+          <span className="text-xs font-black uppercase tracking-wider text-muted">{t("premium.idLabel")}</span>
           <code className="font-mono text-sm font-bold text-text">{uid}</code>
           <button
             type="button"
             onClick={copyFormat}
             className="grid h-7 w-7 place-items-center rounded-lg border-2 border-line text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text"
-            aria-label="Salin format DM pembayaran"
-            title="Salin format DM pembayaran (ID + nominal)"
+            aria-label={t("premium.copyFormat")}
+            title={t("premium.copyFormat")}
           >
             {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
           </button>
@@ -126,7 +128,7 @@ export function PremiumSection() {
         <span
           className="rounded-full border-2 border-brand px-3 py-1 text-xs font-black text-brand"
         >
-          {premium ? "Aktif di perangkat ini" : `Sisa kuota: ${left}`}
+          {premium ? t("premium.active") : t("premium.left", { n: left })}
         </span>
       </div>
 
