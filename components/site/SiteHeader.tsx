@@ -47,22 +47,10 @@ export function SiteHeader() {
           <Link href="/" onClick={logoTap} className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5" title="iLikePDF">
             <span
               aria-hidden
-              className="edge-sm hard-sm grid h-9 w-9 -rotate-6 place-items-center rounded-[10px] bg-brand transition-transform duration-150 group-hover:rotate-0"
+              className="edge-sm hard-sm grid h-9 w-9 -rotate-6 place-items-center rounded-[10px] bg-brand text-ink transition-transform duration-150 group-hover:rotate-0"
             >
-              {/* glyph sama kayak app/icon.svg: dokumen + panah konversi */}
-              <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden focusable="false">
-                <path
-                  d="M20 14h17.5L47 23.5V45a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"
-                  fill="#14130f"
-                />
-                <path d="M37.5 14L47 23.5h-9.5z" fill="#6d5612" />
-                <g stroke="#e6c65a" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
-                  <path d="M24 31h17" />
-                  <path d="M37 26.5L41.5 31L37 35.5" />
-                  <path d="M43 41H26" />
-                  <path d="M30 36.5L25.5 41L30 45.5" />
-                </g>
-              </svg>
+              {/* Monogram huruf "i", bukan ikon dokumen: samain sama favicon app/icon.svg */}
+              <span className="text-[1.45rem] font-black leading-none tracking-tight">i</span>
             </span>
             <span className="text-lg font-extrabold tracking-tight text-text">iLikePDF</span>
           </Link>
@@ -70,7 +58,7 @@ export function SiteHeader() {
             tanpa upload · gratis
           </span>
 
-          <nav className="ml-auto flex items-center gap-1 overflow-x-auto text-sm font-bold">
+          <nav className="ml-auto flex items-center gap-1 text-sm font-bold">
             <Link
               href="/"
               className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
