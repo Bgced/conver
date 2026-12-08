@@ -6,7 +6,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { Check, Crown, QrCode, X, Lock } from "lucide-react";
 import {
   PREMIUM_PRICE,
@@ -38,6 +37,7 @@ export function PremiumSection() {
   const [msg, setMsg] = useState<string | null>(null);
   const [uid, setUid] = useState("IKP-????-????");
   const [copied, setCopied] = useState(false);
+  const [qrError, setQrError] = useState(false);
 
   useEffect(() => {
     const sync = () => {
@@ -49,6 +49,16 @@ export function PremiumSection() {
     window.addEventListener("conver:quota", sync);
     return () => window.removeEventListener("conver:quota", sync);
   }, []);
+
+  // Escape buat nutup modal QRIS (biar nggak kejebak di overlay)
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   function activate(e: React.FormEvent) {
     e.preventDefault();
@@ -207,7 +217,7 @@ export function PremiumSection() {
       {/* Modal QRIS */}
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/80 p-4"
+          className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/80 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Bayar Premium via QRIS"
@@ -232,15 +242,33 @@ export function PremiumSection() {
               Sebesar <span className="font-black text-brand">{PREMIUM_PRICE}</span>
             </p>
 
-            <div className="mt-4 rounded-2xl border-2 border-line bg-base-deep p-3">
-              <Image
+            <div className="mt-4 rounded-2xl border-2 border-line bg-white p-3">
+              {/* QR pakai <img> polos, bukan next/image: nggak nggantung optimizer,
+                  nggak kena layout lazy-load, dan ukurannya dibatasi 52vh supaya
+                  seluruh QR kelihatan tanpa perlu scroll di HP. */}
+              <img
                 src="/qris.jpg"
-                alt="QRIS buat bayar Premium iLikePDF"
+                alt="QRIS GoPay Merchant BLUEBERRY DIGITAL & KREA buat bayar Premium iLikePDF"
                 width={640}
                 height={900}
-                className="h-auto w-full rounded-xl"
-                priority
+                className="mx-auto block h-auto max-h-[52vh] w-auto max-w-full rounded-lg bg-white"
+                loading="eager"
+                decoding="async"
+                onError={() => setQrError(true)}
               />
+              <p className="mt-2 text-center text-[0.7rem] font-bold uppercase tracking-wider text-ink/70">
+                scan pakai m-banking atau e-wallet apa pun yang ada QRIS
+              </p>
+              {qrError && (
+                <a
+                  href="/qris.jpg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 block text-center text-xs font-black text-[#a16207] underline underline-offset-4"
+                >
+                  QR nggak tampil? Buka gambarnya di tab baru
+                </a>
+              )}
             </div>
 
             <ol className="mt-4 grid gap-1.5 text-sm font-semibold text-muted">
