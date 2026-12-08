@@ -1,5 +1,5 @@
 // language: TSX, file: components/site/QuotaChip.tsx, runtime: client.
-// Chip sisa kuota konversi hari ini (blok merah solid, gaya sticker).
+// Chip sisa kuota konversi hari ini (blok kuningan solid, gaya sticker).
 // Data dari lib/quota (localStorage per perangkat). Event "conver:quota" dipancar
 // ToolWorkspace tiap konversi sukses biar chip ini langsung ke-update.
 
@@ -25,13 +25,13 @@ export function QuotaChip() {
   const habis = !unlimited && left <= 0;
   const menipis = !unlimited && !habis && left <= 5;
 
-  // Satu keluarga merah brand; amber cuma buat status menipis.
+  // Satu keluarga kuningan brand; sand pas kuota menipis.
   const bg = habis
     ? "var(--color-brand-deep)"
     : menipis
       ? "var(--color-dokumen)"
       : "var(--color-brand)";
-  const fg = habis ? "#ffe9ea" : "var(--color-ink)";
+  const fg = habis ? "#f6edda" : "var(--color-ink)";
 
   return (
     <span

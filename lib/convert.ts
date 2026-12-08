@@ -466,23 +466,24 @@ export async function imagesToPdf(files: File[]): Promise<OutFile> {
 
 // ────────────────────────────── html2canvas (teks/konten -> PDF) ──────────────────────────────
 
-/* Styling halaman PDF output: warm tint (bukan putih polos), judul pink+garis orange,
-   tabel rose, blokquote violet. Hex solid semua karena html2canvas nggak render color-mix/gradient. */
+/* Styling halaman PDF output: kertas hangat (bukan putih polos), judul gold + garis gold,
+   tabel netral, blokquote gold. Hex solid semua karena html2canvas nggak render color-mix/gradient.
+   Merah/ungu/pink sengaja nggak dipakai lagi: output PDF ikut identitas kuningan. */
 const RENDER_CSS = `
-h1{font-size:26px;margin:0 0 14px;color:#db2777;border-bottom:3px solid #ea580c;padding-bottom:8px}
-h2{font-size:20px;margin:22px 0 8px;color:#7c3aed}
-h3{font-size:16px;margin:18px 0 6px;color:#059669}
+h1{font-size:26px;margin:0 0 14px;color:#a16207;border-bottom:3px solid #ca8a04;padding-bottom:8px}
+h2{font-size:20px;margin:22px 0 8px;color:#9a6a10}
+h3{font-size:16px;margin:18px 0 6px;color:#166534}
 p{margin:0 0 10px}
-a{color:#db2777;text-decoration:underline}
+a{color:#a16207;text-decoration:underline}
 ul,ol{margin:0 0 10px;padding-left:22px}
 li{margin:0 0 4px}
-pre{background:#fdf2f8;border:1px solid #fbcfe8;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;font-family:Consolas,Menlo,monospace;font-size:12px}
-code{font-family:Consolas,Menlo,monospace;background:#fdf2f8;color:#9d174d;padding:1px 4px;border-radius:4px;font-size:12px}
+pre{background:#faf6ec;border:1px solid #e3d9bf;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;font-family:Consolas,Menlo,monospace;font-size:12px}
+code{font-family:Consolas,Menlo,monospace;background:#faf6ec;color:#7c5a06;padding:1px 4px;border-radius:4px;font-size:12px}
 table{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:12px}
-th,td{border:1px solid #fda4af;padding:6px 8px;text-align:left}
-th{background:#ffe4e6;color:#9f1239}
-blockquote{border-left:4px solid #7c3aed;background:#f5f3ff;margin:0 0 10px;padding:6px 0 6px 12px;color:#5b21b6}
-hr{border:none;border-top:2px solid #fdba74;margin:16px 0}
+th,td{border:1px solid #dcd0b6;padding:6px 8px;text-align:left}
+th{background:#f3ecd9;color:#5c4a12}
+blockquote{border-left:4px solid #ca8a04;background:#faf6ec;margin:0 0 10px;padding:6px 0 6px 12px;color:#6b5d2a}
+hr{border:none;border-top:2px solid #e3d9bf;margin:16px 0}
 `;
 
 /** Render HTML apa pun jadi PDF A4 (potong kanvas per halaman). Ini pipeline buat txt/md/html/csv/json/xlsx/docx. */
@@ -490,12 +491,12 @@ export async function htmlToPdf(outName: string, inner: string): Promise<OutFile
   const wrap = document.createElement("div");
   wrap.setAttribute("data-conver", "render");
   wrap.style.cssText =
-    "position:absolute;left:-12000px;top:0;width:794px;box-sizing:border-box;padding:56px 64px;background:#fff7ed;border-left:7px solid #7c3aed;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65";
-  // pita pink full-lebar di atas halaman pertama (margin negatif tembus padding)
+    "position:absolute;left:-12000px;top:0;width:794px;box-sizing:border-box;padding:56px 64px;background:#fff7ed;border-left:7px solid #a16207;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65";
+  // pita gold full-lebar di atas halaman pertama (margin negatif tembus padding)
   wrap.innerHTML =
     `<style>${RENDER_CSS}</style>` +
-    `<div style="margin:-56px -64px 24px -64px;height:16px;background:#db2777"></div>` +
-    `<div style="margin:0;font-size:11px;font-weight:bold;color:#9d174d;letter-spacing:2px;text-transform:uppercase">iLikePDF</div>` +
+    `<div style="margin:-56px -64px 24px -64px;height:16px;background:#a16207"></div>` +
+    `<div style="margin:0;font-size:11px;font-weight:bold;color:#7c5a06;letter-spacing:2px;text-transform:uppercase">iLikePDF</div>` +
     inner;
   document.body.appendChild(wrap);
   try {

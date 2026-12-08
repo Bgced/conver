@@ -27,9 +27,9 @@ export async function Home() {
       <section className="grid items-center gap-8 lg:grid-cols-2">
         <div>
           <div className="flex flex-wrap gap-2">
-            <Sticker tone="#ff2d95">gratis tanpa akun</Sticker>
-            <Sticker tone="#a3e635">tanpa upload</Sticker>
-            <Sticker tone="#ffb020">{slugs.length} alat</Sticker>
+            <Sticker tone="#3fb0c0">gratis tanpa akun</Sticker>
+            <Sticker tone="#8fb63d">tanpa upload</Sticker>
+            <Sticker tone="#c9a227">{slugs.length} alat</Sticker>
           </div>
           <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight text-text sm:text-5xl">
             Ubah file jadi format lain,{" "}

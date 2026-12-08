@@ -1,5 +1,5 @@
 // language: TSX, file: components/site/Ticker.tsx, runtime: client.
-// Teks berjalan (marquee) strip merah solid di bawah header. Isi dobel (grup
+// Teks berjalan (marquee) strip kuningan gelap solid di bawah header. Isi dobel (grup
 // identik + padding-right per grup, bukan gap track) biar translateX -50% mulus.
 // translateX -50% mulus. Tanpa tombol kontrol: jalan terus ke kiri.
 // Kekecualian reduced-motion ada di globals.css (marquee wajib jalan).
@@ -32,7 +32,7 @@ function Group({ hidden = false }: { hidden?: boolean }) {
 
 export function Ticker() {
   return (
-    <div className="ticker relative border-b-2 border-line bg-brand-deep text-[#ffe9ea]">
+    <div className="ticker relative border-b-2 border-line bg-brand-deep text-[#f6edda]">
       <div className="ticker-track py-1.5 pl-4 text-xs font-black uppercase tracking-wide">
         <Group />
         <Group hidden />

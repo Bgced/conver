@@ -10,9 +10,9 @@ export default function NotFound() {
     <main className="relative z-10 grid min-h-screen place-items-center px-4">
       <div
         className="card-chunky w-full max-w-lg rounded-3xl p-6 text-center"
-        style={{ ["--accent" as string]: "#ffb020" }}
+        style={{ ["--accent" as string]: "#d6cdb8" }}
       >
-        <span aria-hidden className="grid place-items-center text-amber-300">
+        <span aria-hidden className="grid place-items-center text-dokumen">
           <Compass size={48} />
         </span>
         <h1 className="mt-3 text-2xl font-black text-text">404, nyasar nih.</h1>

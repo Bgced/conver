@@ -1,63 +1,81 @@
 @import "tailwindcss";
 
 /* ── Design tokens iLikePDF (SATU-SATUNYA sumber warna) ─────────────────────────
-   Base: arang hangat NETRAL (warm charcoal), nyaris tanpa hue (chroma rendah).
-   Kenapa netral, bukan violet/plum lagi: hue tinggi (violet/plum) bikin cast
-   warna yang beda-beda di tiap panel (IPS kelihatan kusam/keunguan, AMOLED jadi
-   mejreng + halo kalau saturasinya tinggi). Netral rendah-chroma paling stabil
-   di dua-duanya. Sedikit hangat biar nggak steril dan harmonis sama brand merah.
-   Base nggak terlalu hitam pekat (#14120f): ngurangin black-smear di AMOLED pas
-   scroll, dan tetap kebaca di IPS yang black-nya kepangkat.
-   Brand: MERAH solid (#e5484d) TETAP dipertahankan buat blok kunci:
-   bar kuota, tombol QRIS, chip kuota, judul hero.
-   Ambient: SATU keluarga hue (merah/hangat), 2 blob lembut opacity rendah.
-   Multi-hue (violet/pink/teal) dihapus: pola "AI banget" + bikin layar rame.
+   Palet: ARANG NETRAL + KUNINGAN (brass). Merah dan ungu/violet/pink dibuang
+   total, karena dua-duanya yang paling kelihatan "AI banget" di layar HP.
+
+   Kenapa netral rendah-chroma:
+   hue tinggi (merah, ungu, plum) bikin cast warna yang beda-beda di tiap panel:
+   IPS kelihatan kusam keunguan, AMOLED jadi mejreng + halo kalau saturasinya
+   tinggi. Netral hampir-tanpa-hue paling stabil di ketiga jenis panel.
+
+   Kenapa base TIDAK hitam pekat (#131311, bukan #000):
+   - IPS: black-nya kepangkat, jadi #000 malah kelihatan abu-abu kotor dan
+     gradasi gelap jadi banding. Base yang diangkat sedikit bikin IPS kebaca
+     "hitam" dan gradasi tetap halus.
+   - AMOLED: transisi dari #000 ke warna terang pas scroll bikin black-smear
+     (piksel lambat nyala). #131311 mengurangi smear itu.
+   - OLED: black-nya jelek kalau ada konten terang di sebelahnya, jadi base
+     diangkat sedikit biar mata nggak "nyari" kontras ekstrem.
+   Base deep #0b0b0a buat html/overscroll: masih sangat gelap buat hemat daya
+   AMOLED, tapi belum menyentuh nol absolut.
+
+   Kenapa aksen KUNINGAN #c9a227:
+   amber-gold ada di tengah gamut sRGB, jadi tampil hampir sama di IPS (gamut
+   sempit) dan di OLED/AMOLED (gamut lebar). Saturasi tinggi kayak #ff4d3d /
+   #3d7bff di OLED malah bloom dan kelihatan "nyala", di IPS malah kusam.
+   Semua aksen di bawah sengaja chroma menengah, lightness 55-75%, supaya
+   nggak ada yang nge-bloom di panel apa pun.
+
+   Teks terang #f1f0e9, bukan #ffffff: putih absolut di OLED terlalu nyala
+   (halation di sekitar huruf). Off-white tetap kebaca tanpa nyeri mata.
+
    Kategori: SATU warna solid identitas sendiri (tanpa gradient campur).
-   Atur PDF = merah-oranye, PDF ke lain = teal, Ke PDF = biru elektrik,
-   Excel dan data = lime, Gambar = pink-magenta, Dokumen = kuning-amber.
+   Atur PDF = kuningan, PDF ke lain = teal, Ke PDF = biru langit,
+   Excel dan data = hijau zaitun, Gambar = sian, Dokumen = pasir.
    Aturan proyek: UI TANPA putih (bg, card, input, dropzone, modal, scrollbar,
    hover, skeleton, 404/500, autofill). Teks terang hanya di atas latar gelap
    yang kontrasnya kebukti AA; teks di atas aksen terang = --color-ink (sticker). */
 @theme {
-  --color-base: #14120f;        /* halaman, arang hangat netral (16.4:1) */
-  --color-base-deep: #0b0a09;   /* html / overscroll / scroll track */
-  --color-surface: #1d1a16;     /* card */
-  --color-surface-hi: #27231f;  /* input / dropzone / baris terangkat */
-  --color-line: #3d3833;        /* border netral di atas surface */
-  --color-text: #f4efe8;        /* teks utama di atas base (16.4:1) */
-  --color-muted: #c8c1b7;       /* teks sekunder di atas base (~10.5:1) */
-  --color-ink: #17130e;         /* teks sticker di atas aksen terang */
-  --color-danger: #ff9a9a;      /* teks error di atas base (~9.2:1) */
-  --color-success: #5fe3a0;
-  --color-brand: #e5484d;       /* merah brand: blok kuota, tombol utama */
-  --color-brand-deep: #b4232b;  /* merah gelap: hover / blok isi habis */
-  --color-brand-tint: #2a1512;  /* latar bernada merah di kotak brand */
-  --color-atur: #ff4d3d;
-  --color-dari: #14b8a6;
-  --color-ke: #3d7bff;
-  --color-excel: #a3e635;
-  --color-gambar: #ff2d95;
-  --color-dokumen: #ffb020;
+  --color-base: #131311;        /* halaman, arang netral (15.9:1 ke text) */
+  --color-base-deep: #0b0b0a;   /* html / overscroll / scroll track */
+  --color-surface: #1c1c19;     /* card */
+  --color-surface-hi: #262622;  /* input / dropzone / baris terangkat */
+  --color-line: #3c3c36;        /* border netral di atas surface */
+  --color-text: #f1f0e9;        /* teks utama di atas base (15.9:1) */
+  --color-muted: #bfbdb2;       /* teks sekunder di atas base (~9.8:1) */
+  --color-ink: #14130f;         /* teks sticker di atas aksen terang */
+  --color-danger: #f0c47e;      /* teks error: amber terang (~11.3:1), tanpa merah */
+  --color-success: #79d6a6;
+  --color-brand: #c9a227;       /* kuningan: blok kuota, tombol utama */
+  --color-brand-deep: #6d5612;  /* kuningan gelap: hover / strip ticker / isi habis */
+  --color-brand-tint: #241d0c;  /* latar bernada kuningan di kotak brand */
+  --color-atur: #c9a227;
+  --color-dari: #2e9e8f;
+  --color-ke: #5b8fd6;
+  --color-excel: #8fb63d;
+  --color-gambar: #3fb0c0;
+  --color-dokumen: #d6cdb8;
 }
 
 :root {
   /* Identitas kategori: SATU warna solid per kategori (tanpa gradient campur).
      Tiap var dipakai sebagai background-image, jadi dibungkus linear-gradient
      dengan stop yang sama; hasilnya datar, satu warna.
-     Strategi teks di atasnya (cek WCAG AA, ink #17130e):
-     atur    #ff4d3d : ink 5.6:1 -> teks ink
-     dari    #14b8a6 : ink 7.4:1 -> teks ink
-     ke      #3d7bff : ink 4.8:1 -> teks ink (bold/large)
-     excel   #a3e635 : ink 12.3:1 -> teks ink
-     gambar  #ff2d95 : ink 5.3:1 -> teks ink
-     dokumen #ffb020 : ink 10.1:1 -> teks ink
+     Strategi teks di atasnya (kontras ke ink #14130f, target AA >= 4.5:1):
+     atur    #c9a227 : 7.7:1  -> teks ink
+     dari    #2e9e8f : 5.6:1  -> teks ink
+     ke      #5b8fd6 : 5.6:1  -> teks ink
+     excel   #8fb63d : 7.3:1  -> teks ink
+     gambar  #3fb0c0 : 7.2:1  -> teks ink
+     dokumen #d6cdb8 : 11.7:1 -> teks ink
      Semua pemakaian = tombol/chip bold besar, jadi sisi aman. */
-  --grad-atur: linear-gradient(#ff4d3d, #ff4d3d);
-  --grad-dari: linear-gradient(#14b8a6, #14b8a6);
-  --grad-ke: linear-gradient(#3d7bff, #3d7bff);
-  --grad-excel: linear-gradient(#a3e635, #a3e635);
-  --grad-gambar: linear-gradient(#ff2d95, #ff2d95);
-  --grad-dokumen: linear-gradient(#ffb020, #ffb020);
+  --grad-atur: linear-gradient(#c9a227, #c9a227);
+  --grad-dari: linear-gradient(#2e9e8f, #2e9e8f);
+  --grad-ke: linear-gradient(#5b8fd6, #5b8fd6);
+  --grad-excel: linear-gradient(#8fb63d, #8fb63d);
+  --grad-gambar: linear-gradient(#3fb0c0, #3fb0c0);
+  --grad-dokumen: linear-gradient(#d6cdb8, #d6cdb8);
 }
 
 @layer base {
@@ -88,15 +106,15 @@
   .mesh .blob {
     position: absolute;
     border-radius: 9999px;
-    opacity: 0.10;
+    opacity: 0.05;
   }
-  /* SATU keluarga hue (merah/hangat), 2 blob lembut. Opacity sengaja rendah:
-     ambient cuma nuansa, base netral harus tetap netral dan teks tetap AA.
-     Jangan naikkan opacity / tambah hue lain (bikin cast warna + haloes AMOLED). */
-  .mesh .b1 { width: 52rem; height: 52rem; top: -18rem; left: -14rem; background: radial-gradient(circle, #e5484d 0%, transparent 65%); animation: drift-a 44s ease-in-out infinite alternate; }
-  .mesh .b2 { width: 46rem; height: 46rem; bottom: -18rem; right: 10%; background: radial-gradient(circle, #b4232b 0%, transparent 68%); animation: drift-c 48s ease-in-out infinite alternate; }
-  @keyframes drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(70px, 50px, 0) scale(1.12); } }
-  @keyframes drift-c { from { transform: translate3d(0, 0, 0) scale(0.96); } to { transform: translate3d(50px, -60px, 0) scale(1.1); } }
+  /* Ambient: SATU blob kuningan, opacity rendah. Opacity 0.05 dipilih biar:
+     - AMOLED: bara kuningan 5% di atas #131311 masih jauh dari "nyala", jadi
+       nggak ada halo di sekitar blob.
+     - IPS: ngangkat sedikit area atas tanpa bikin banding.
+     Jangan naikkan opacity / tambah hue lain (bikin cast warna + haloes). */
+  .mesh .b1 { width: 54rem; height: 54rem; top: -20rem; left: -16rem; background: radial-gradient(circle, #c9a227 0%, transparent 68%); animation: drift-a 46s ease-in-out infinite alternate; }
+  @keyframes drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(64px, 46px, 0) scale(1.1); } }
 
   /* Grain tipis: tekstur biar warna pekat nggak datar.
      FIX FPS: mix-blend-mode: overlay di layer fixed full-viewport bikin seluruh
@@ -112,9 +130,9 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Focus kebaca di atas latar gelap DAN aksen terang (warm coral, netral-tie) */
+  /* Focus kebaca di atas latar gelap DAN aksen terang (kuningan terang) */
   :focus-visible {
-    outline: 3px solid #ffb4ab;
+    outline: 3px solid #e8d492;
     outline-offset: 2px;
   }
 
@@ -131,8 +149,8 @@
   }
 
   ::selection {
-    background: #e5484d;
-    color: #17130e;
+    background: #c9a227;
+    color: #14130f;
   }
 
   /* Scrollbar ikut tema (bukan putih default) */
@@ -143,7 +161,7 @@
     border-radius: 9999px;
     border: 3px solid var(--color-base-deep);
   }
-  ::-webkit-scrollbar-thumb:hover { background: #5a534b; }
+  ::-webkit-scrollbar-thumb:hover { background: #57544a; }
 }
 
 /* ── Komponen reusable ──────────────────────────────────────────────────────── */
@@ -191,9 +209,9 @@
 .btn-cat:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Varian teks terang buat kategori gelap (dari/ke): putih di stop gelap */
-.grad-on-dark { color: var(--color-text); border-color: #17130e; box-shadow: 3px 3px 0 #17130e; }
-.grad-on-dark:hover:not(:disabled) { box-shadow: 5px 5px 0 #17130e; }
-.grad-on-dark:active:not(:disabled) { box-shadow: 1px 1px 0 #17130e; }
+.grad-on-dark { color: var(--color-text); border-color: #14130f; box-shadow: 3px 3px 0 #14130f; }
+.grad-on-dark:hover:not(:disabled) { box-shadow: 5px 5px 0 #14130f; }
+.grad-on-dark:active:not(:disabled) { box-shadow: 1px 1px 0 #14130f; }
 
 /* Tombol gelap netral */
 .btn-ink {
@@ -203,7 +221,7 @@
   font-weight: 700;
   transition: background 120ms ease, transform 120ms ease;
 }
-.btn-ink:hover:not(:disabled) { background: #2e2a24; transform: translateY(-1px); }
+.btn-ink:hover:not(:disabled) { background: #302f29; transform: translateY(-1px); }
 .btn-ink:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Dropzone chunky */
@@ -224,7 +242,7 @@
   color: var(--color-text);
   min-height: 44px;
 }
-.input-dark:hover { border-color: #5a534b; }
+.input-dark:hover { border-color: #5c594d; }
 .input-dark option { background: var(--color-surface-hi); color: var(--color-text); }
 
 /* Bar progres: track gelap, fill = aksen */

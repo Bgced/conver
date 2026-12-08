@@ -30,11 +30,11 @@ export interface Cat {
 }
 
 export const CATS: Cat[] = [
-  { id: "atur", label: "Atur PDF", accent: "#e11d48" },
-  { id: "dari", label: "PDF ke format lain", accent: "#ea580c" },
-  { id: "ke", label: "Format lain ke PDF", accent: "#7c3aed" },
-  { id: "lain", label: "Konversi lain", accent: "#059669" },
-  { id: "gambar", label: "Gambar", accent: "#db2777" },
+  { id: "atur", label: "Atur PDF", accent: "#c9a227" },
+  { id: "dari", label: "PDF ke format lain", accent: "#2e9e8f" },
+  { id: "ke", label: "Format lain ke PDF", accent: "#5b8fd6" },
+  { id: "lain", label: "Konversi lain", accent: "#8fb63d" },
+  { id: "gambar", label: "Gambar", accent: "#3fb0c0" },
 ];
 
 export const catOf = (id: CatId): Cat => CATS.find((c) => c.id === id)!;

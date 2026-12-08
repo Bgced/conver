@@ -81,15 +81,15 @@ export function PremiumSection() {
   return (
     <section
       id="premium"
-      className="mt-12 scroll-mt-24 rounded-3xl border-2 border-[#e5484d] bg-surface p-5 sm:p-6"
-      style={{ ["--accent" as string]: "#e5484d" }}
+      className="mt-12 scroll-mt-24 rounded-3xl border-2 border-brand bg-surface p-5 sm:p-6"
+      style={{ ["--accent" as string]: "var(--color-brand)" }}
     >
       <div className="flex flex-wrap items-center gap-3">
         <span
           aria-hidden
-          className="grid h-11 w-11 place-items-center rounded-2xl border-2 border-[#e5484d] bg-base-deep"
+          className="grid h-11 w-11 place-items-center rounded-2xl border-2 border-brand bg-base-deep"
         >
-          <Crown size={22} color="#e5484d" aria-hidden />
+          <Crown size={22} color="#c9a227" aria-hidden />
         </span>
         <div>
           <h2 className="text-xl font-extrabold text-text">Premium</h2>
@@ -106,15 +106,15 @@ export function PremiumSection() {
           <button
             type="button"
             onClick={copyFormat}
-            className="grid h-7 w-7 place-items-center rounded-lg border-2 border-line text-muted transition-all hover:-translate-y-0.5 hover:border-[#e5484d] hover:text-text"
+            className="grid h-7 w-7 place-items-center rounded-lg border-2 border-line text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text"
             aria-label="Salin format DM pembayaran"
             title="Salin format DM pembayaran (ID + nominal)"
           >
-            {copied ? <Check size={13} color="#5ef2a0" aria-hidden /> : <Copy size={13} aria-hidden />}
+            {copied ? <Check size={13} color="#79d6a6" aria-hidden /> : <Copy size={13} aria-hidden />}
           </button>
         </div>
         <span
-          className="rounded-full border-2 border-[#e5484d] px-3 py-1 text-xs font-black text-[#e5484d]"
+          className="rounded-full border-2 border-brand px-3 py-1 text-xs font-black text-brand"
         >
           {premium ? "Aktif di perangkat ini" : `Sisa kuota: ${left}`}
         </span>
@@ -127,30 +127,30 @@ export function PremiumSection() {
           <p className="mt-2 text-3xl font-black text-text">Rp0</p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             <li className="flex items-start gap-2">
-              <Check size={16} color="#a3e635" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="#8fb63d" className="mt-0.5 shrink-0" aria-hidden />
               {QUOTA_PER_DAY} konversi per hari
             </li>
             <li className="flex items-start gap-2">
-              <Check size={16} color="#a3e635" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="#8fb63d" className="mt-0.5 shrink-0" aria-hidden />
               Semua alat, semua format
             </li>
             <li className="flex items-start gap-2">
-              <Check size={16} color="#a3e635" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="#8fb63d" className="mt-0.5 shrink-0" aria-hidden />
               Tanpa akun, tanpa upload
             </li>
           </ul>
         </div>
 
         {/* Kartu premium */}
-        <div className="rounded-3xl border-2 border-[#e5484d] bg-base-deep p-5">
-          <p className="text-sm font-black uppercase tracking-wider text-[#e5484d]">Premium</p>
+        <div className="rounded-3xl border-2 border-brand bg-base-deep p-5">
+          <p className="text-sm font-black uppercase tracking-wider text-brand">Premium</p>
           <p className="mt-2 text-3xl font-black text-text">
             {PREMIUM_PRICE}
           </p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             {FITUR.map((f) => (
               <li key={f} className="flex items-start gap-2">
-                <Check size={16} color="#e5484d" className="mt-0.5 shrink-0" aria-hidden />
+                <Check size={16} color="#c9a227" className="mt-0.5 shrink-0" aria-hidden />
                 {f}
               </li>
             ))}
@@ -172,7 +172,7 @@ export function PremiumSection() {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-[#e5484d] px-4 py-3 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-brand px-4 py-3 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
             >
               <QrCode size={16} aria-hidden />
               Bayar via QRIS
@@ -192,16 +192,16 @@ export function PremiumSection() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="Dikasih admin setelah bayar"
-            className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-violet-400 focus:outline-none"
+            className="w-full rounded-xl border-2 border-line bg-base-deep px-3 py-2 text-sm font-semibold text-text focus:border-brand focus:outline-none"
           />
         </label>
         <button
           type="submit"
-          className="rounded-2xl border-2 border-line bg-surface-hi px-4 py-2.5 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-[#e5484d]"
+          className="rounded-2xl border-2 border-line bg-surface-hi px-4 py-2.5 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
         >
           Aktifkan
         </button>
-        {msg && <p className="w-full text-sm font-semibold text-[#e5484d]">{msg}</p>}
+        {msg && <p className="w-full text-sm font-semibold text-brand">{msg}</p>}
       </form>
 
       {/* Modal QRIS */}
@@ -214,7 +214,7 @@ export function PremiumSection() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="my-auto max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl border-2 border-[#e5484d] bg-surface p-5"
+            className="my-auto max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl border-2 border-brand bg-surface p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -222,14 +222,14 @@ export function PremiumSection() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="ml-auto grid h-8 w-8 place-items-center rounded-full border-2 border-line text-text hover:border-[#e5484d]"
+                className="ml-auto grid h-8 w-8 place-items-center rounded-full border-2 border-line text-text hover:border-brand"
                 aria-label="Tutup"
               >
                 <X size={16} aria-hidden />
               </button>
             </div>
             <p className="mt-1 text-sm font-semibold text-muted">
-              Sebesar <span className="font-black text-[#e5484d]">{PREMIUM_PRICE}</span>
+              Sebesar <span className="font-black text-brand">{PREMIUM_PRICE}</span>
             </p>
 
             <div className="mt-4 rounded-2xl border-2 border-line bg-base-deep p-3">
@@ -263,9 +263,9 @@ export function PremiumSection() {
             <button
               type="button"
               onClick={copyFormat}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-[#e5484d]"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
             >
-              {copied ? <Check size={13} color="#5ef2a0" aria-hidden /> : <Copy size={13} aria-hidden />}
+              {copied ? <Check size={13} color="#79d6a6" aria-hidden /> : <Copy size={13} aria-hidden />}
               {copied ? "Format tersalin" : "Salin format DM pembayaran"}
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -273,7 +273,7 @@ export function PremiumSection() {
                 href={`${WA_LINK}?text=${encodeURIComponent(dmFormat)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-[#e5484d] px-3 py-2 text-xs font-black text-ink transition-all hover:-translate-y-0.5"
+                className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-brand px-3 py-2 text-xs font-black text-ink transition-all hover:-translate-y-0.5"
                 title={`Chat admin di WA ${ADMIN_WA}`}
               >
                 <MessageCircle size={14} aria-hidden /> WA {ADMIN_WA}
@@ -282,7 +282,7 @@ export function PremiumSection() {
                 href={IG_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-[#e5484d]"
+                className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
                 title={`DM admin di IG ${ADMIN_IG}`}
               >
                 <AtSign size={14} aria-hidden /> IG {ADMIN_IG.replace("@", "")}

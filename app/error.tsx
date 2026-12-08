@@ -17,7 +17,7 @@ export default function ErrorPage({
     <div className="grid min-h-screen place-items-center px-4">
       <div
         className="card-chunky w-full max-w-md rounded-3xl p-6 text-center"
-        style={{ ["--accent" as string]: "#ff6b81" }}
+        style={{ ["--accent" as string]: "#f0c47e" }}
       >
         <span aria-hidden className="grid place-items-center text-danger">
           <TriangleAlert size={40} />
@@ -32,7 +32,7 @@ export default function ErrorPage({
           <button
             type="button"
             onClick={reset}
-            className="rounded-2xl border-2 border-ink bg-amber-400 px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+            className="rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
           >
             Coba lagi
           </button>

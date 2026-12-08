@@ -1,5 +1,5 @@
 // language: TSX, file: components/site/SiteHeader.tsx, runtime: client.
-// Header sticky: logo iLikePDF (sticker solid merah brand) + 6 link kategori
+// Header sticky: logo iLikePDF (sticker solid kuningan brand) + 6 link kategori
 // (tujuan beneran ke homepage #cat-<id>) + link Premium + chip kuota.
 // Di bawah nav: QuotaBar (kuota + User ID kelihatan tanpa geser, ikut sticky),
 // lalu Ticker (teks berjalan strip merah, nggak ikut sticky biar nggak makan layar).
@@ -55,10 +55,10 @@ export function SiteHeader() {
               <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden focusable="false">
                 <path
                   d="M20 14h17.5L47 23.5V45a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"
-                  fill="#1b0d10"
+                  fill="#14130f"
                 />
-                <path d="M37.5 14L47 23.5h-9.5z" fill="#b4232b" />
-                <g stroke="#e5484d" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                <path d="M37.5 14L47 23.5h-9.5z" fill="#6d5612" />
+                <g stroke="#e6c65a" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
                   <path d="M24 31h17" />
                   <path d="M37 26.5L41.5 31L37 35.5" />
                   <path d="M43 41H26" />

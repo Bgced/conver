@@ -29,12 +29,12 @@ export interface CatDef {
 }
 
 export const CATS: CatDef[] = [
-  { id: "atur", label: "Atur PDF", icon: SlidersHorizontal, accent: "#ff4d3d", gradVar: "--grad-atur", headline: "Gabung, pecah, putar, sampai watermark." },
-  { id: "dari", label: "PDF ke format lain", icon: Download, accent: "#14b8a6", gradVar: "--grad-dari", headline: "PDF jadi gambar, teks, HTML." },
-  { id: "ke", label: "Format lain ke PDF", icon: Upload, accent: "#3d7bff", gradVar: "--grad-ke", headline: "Foto, HTML, Markdown jadi PDF." },
-  { id: "excel", label: "Excel dan data", icon: Table, accent: "#a3e635", gradVar: "--grad-excel", headline: "CSV, JSON, Excel saling pindah." },
-  { id: "gambar", label: "Gambar", icon: Image, accent: "#ff2d95", gradVar: "--grad-gambar", headline: "HEIC, AVIF, OCR, kompres, base64." },
-  { id: "dokumen", label: "Dokumen dan teks", icon: FileText, accent: "#ffb020", gradVar: "--grad-dokumen", headline: "Word, teks, Markdown, HTML." },
+  { id: "atur", label: "Atur PDF", icon: SlidersHorizontal, accent: "#c9a227", gradVar: "--grad-atur", headline: "Gabung, pecah, putar, sampai watermark." },
+  { id: "dari", label: "PDF ke format lain", icon: Download, accent: "#2e9e8f", gradVar: "--grad-dari", headline: "PDF jadi gambar, teks, HTML." },
+  { id: "ke", label: "Format lain ke PDF", icon: Upload, accent: "#5b8fd6", gradVar: "--grad-ke", headline: "Foto, HTML, Markdown jadi PDF." },
+  { id: "excel", label: "Excel dan data", icon: Table, accent: "#8fb63d", gradVar: "--grad-excel", headline: "CSV, JSON, Excel saling pindah." },
+  { id: "gambar", label: "Gambar", icon: Image, accent: "#3fb0c0", gradVar: "--grad-gambar", headline: "HEIC, AVIF, OCR, kompres, base64." },
+  { id: "dokumen", label: "Dokumen dan teks", icon: FileText, accent: "#d6cdb8", gradVar: "--grad-dokumen", headline: "Word, teks, Markdown, HTML." },
 ];
 
 export const catOf = (id: CatId): CatDef =>

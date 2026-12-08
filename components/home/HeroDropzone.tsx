@@ -106,13 +106,13 @@ export function HeroDropzone() {
           busy
             ? "border-line bg-surface/80"
             : drag
-              ? "border-amber-300 bg-surface-hi scale-[1.02]"
-              : "border-line bg-surface/80 hover:border-amber-300"
+              ? "border-brand bg-surface-hi scale-[1.02]"
+              : "border-line bg-surface/80 hover:border-brand"
         }`}
       >
         <span
           aria-hidden
-          className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-ink bg-amber-400 shadow-lg transition-transform group-hover:rotate-12 group-hover:scale-110"
+          className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-ink bg-brand shadow-lg transition-transform group-hover:rotate-12 group-hover:scale-110"
         >
           {busy ? (
             <Loader2 size={26} aria-hidden color="var(--color-ink)" className="animate-spin" />

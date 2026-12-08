@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14120f",
+  themeColor: "#131311",
 };
 
 export default function RootLayout({
@@ -53,8 +53,6 @@ export default function RootLayout({
         {/* mesh blob bergerak pelan: aria-hidden, pointer-events-none, di bawah konten */}
         <div className="mesh" aria-hidden="true">
           <span className="blob b1" />
-          <span className="blob b2" />
-          <span className="blob b3" />
         </div>
         <div className="relative z-10">{children}</div>
       </body>

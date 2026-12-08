@@ -1,6 +1,6 @@
 // language: TSX, file: components/site/QuotaBar.tsx, runtime: client.
 // Bar kuota MENONJOL di bawah nav (kelihatan tanpa geser, selalu nempel pas sticky):
-// blok merah solid "Kuota hari ini X/15", bar progres, dan User ID buat aktivasi Premium.
+// blok kuningan solid "Kuota hari ini X/15", bar progres, dan User ID buat aktivasi Premium.
 // Data dari lib/quota (localStorage per perangkat). Event "conver:quota" di-update
 // ToolWorkspace tiap konversi sukses.
 
@@ -49,7 +49,7 @@ export function QuotaBar() {
           className="shrink-0 rounded-xl border-2 border-ink px-2.5 py-1 text-xs font-black text-ink"
           style={{
             background: habis ? "var(--color-brand-deep)" : "var(--color-brand)",
-            color: habis ? "#ffe9ea" : "var(--color-ink)",
+            color: habis ? "#f6edda" : "var(--color-ink)",
             boxShadow: "2px 2px 0 var(--color-ink)",
           }}
           title={
@@ -81,7 +81,7 @@ export function QuotaBar() {
           className="flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text"
           title="Salin User ID buat daftar Premium"
         >
-          {copied ? <Check size={13} color="#5ef2a0" aria-hidden /> : <Copy size={13} aria-hidden />}
+          {copied ? <Check size={13} color="#79d6a6" aria-hidden /> : <Copy size={13} aria-hidden />}
           <span className="hidden sm:inline">ID {uid}</span>
           <span className="sm:hidden">{uid.replace("IKP-", "")}</span>
         </button>
