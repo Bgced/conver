@@ -32,7 +32,7 @@ function Group({ hidden = false }: { hidden?: boolean }) {
 
 export function Ticker() {
   return (
-    <div className="ticker relative border-b-2 border-line bg-brand-deep text-[#f6edda]">
+    <div className="ticker relative border-b-2 border-line bg-brand text-ink">
       <div className="ticker-track py-1.5 pl-4 text-xs font-black uppercase tracking-wide">
         <Group />
         <Group hidden />

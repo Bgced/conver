@@ -33,7 +33,7 @@ export async function Home() {
           </div>
           <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight text-text sm:text-5xl">
             Ubah file jadi format lain,{" "}
-            <span className="text-brand">tanpa ribet.</span>
+            <span className="rounded-xl bg-brand px-2 text-ink">tanpa ribet.</span>
           </h1>
           <p className="mt-4 max-w-lg text-base font-semibold leading-relaxed text-muted">
             Foto ke PDF, PDF ke Word, HEIC ke JPG, Excel ke CSV, dan banyak
@@ -61,7 +61,10 @@ export async function Home() {
                   key={e.id}
                   href={`/${e.id}`}
                   className="tool-card card-chunky rounded-3xl p-4"
-                  style={{ ["--accent" as string]: cat.accent }}
+                  style={{
+                    ["--accent" as string]: cat.accent,
+                    background: `color-mix(in srgb, ${cat.accent} 10%, var(--color-surface))`,
+                  }}
                 >
                   <span
                     aria-hidden
@@ -105,10 +108,10 @@ export async function Home() {
           <section
             key={cat.id}
             id={`cat-${cat.id}`}
-            className="mt-12 scroll-mt-24 rounded-3xl border-2 p-4 sm:p-5"
+            className="mt-12 scroll-mt-24 rounded-3xl border-[3px] p-4 sm:p-5"
             style={{
-              borderColor: `color-mix(in srgb, ${cat.accent} 60%, transparent)`,
-              background: `color-mix(in srgb, ${cat.accent} 7%, var(--color-base))`,
+              borderColor: cat.accent,
+              background: `color-mix(in srgb, ${cat.accent} 12%, var(--color-base))`,
             }}
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -128,8 +131,8 @@ export async function Home() {
                 <p className="text-sm font-semibold text-muted">{cat.headline}</p>
               </div>
               <span
-                className="ml-auto rounded-full border-2 px-3 py-1 text-xs font-black"
-                style={{ borderColor: cat.accent, color: cat.accent }}
+                className="ml-auto rounded-full border-2 border-ink px-3 py-1 text-xs font-black text-ink"
+                style={{ background: cat.accent }}
               >
                 {list.length} alat
               </span>
@@ -141,7 +144,10 @@ export async function Home() {
                   key={e.id}
                   href={`/${e.id}`}
                   className="tool-card card-chunky group rounded-3xl p-4"
-                  style={{ ["--accent" as string]: cat.accent }}
+                  style={{
+                    ["--accent" as string]: cat.accent,
+                    background: `color-mix(in srgb, ${cat.accent} 8%, var(--color-surface))`,
+                  }}
                 >
                   <span className="flex items-start gap-3">
                     <span
