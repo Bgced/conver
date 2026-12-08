@@ -15,6 +15,26 @@ export function SiteFooter() {
             Konverter file serba bisa yang jalan di browser kamu. File nggak
             pernah diunggah ke server, jadi aman buat dokumen sensitif.
           </p>
+          <nav className="mt-4 flex flex-wrap items-center gap-2 text-sm font-bold">
+            <Link
+              href="/"
+              className="rounded-full border-2 border-line px-3 py-1 text-muted transition-colors hover:border-brand hover:text-text"
+            >
+              Beranda
+            </Link>
+            <Link
+              href="/#alat"
+              className="rounded-full border-2 border-line px-3 py-1 text-muted transition-colors hover:border-brand hover:text-text"
+            >
+              Alat
+            </Link>
+            <Link
+              href="/privacy"
+              className="rounded-full border-2 border-line px-3 py-1 text-muted transition-colors hover:border-brand hover:text-text"
+            >
+              Privasi
+            </Link>
+          </nav>
         </div>
         <div>
           <p className="text-sm font-extrabold uppercase tracking-wider text-muted">

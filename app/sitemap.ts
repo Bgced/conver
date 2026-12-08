@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   return [
     { url: SITE_URL, lastModified },
+    { url: `${SITE_URL}/privacy`, lastModified },
     ...slugs.map((slug) => ({
       url: `${SITE_URL}/${slug}`,
       lastModified,

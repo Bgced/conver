@@ -31,9 +31,9 @@ export async function Home() {
             <Sticker tone="#a3d61e">tanpa upload</Sticker>
             <Sticker tone="#e0a526">{slugs.length} alat</Sticker>
           </div>
-          <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight text-text sm:text-5xl">
+          <h1 className="mt-4 text-4xl font-black leading-[1.2] tracking-tight text-text sm:text-5xl">
             Ubah file jadi format lain,{" "}
-            <span className="rounded-xl bg-brand px-2 text-ink">tanpa ribet.</span>
+            <span className="mt-2 inline-block rounded-xl bg-brand px-2.5 py-1 text-ink">tanpa ribet.</span>
           </h1>
           <p className="mt-4 max-w-lg text-base font-semibold leading-relaxed text-muted">
             Foto ke PDF, PDF ke Word, HEIC ke JPG, Excel ke CSV, dan banyak
@@ -98,6 +98,7 @@ export async function Home() {
       </section>
 
       {/* KATEGORI */}
+      <div id="alat" className="scroll-mt-24">
       {CATS.map((cat) => {
         const list = entries.filter((e) => e.cat === cat.id);
         if (list.length === 0) return null;
@@ -160,6 +161,7 @@ export async function Home() {
           </section>
         );
       })}
+      </div>
 
       {/* PREMIUM + QRIS */}
       <PremiumSection />

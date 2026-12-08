@@ -1,6 +1,6 @@
 // language: TSX, file: components/site/SiteHeader.tsx, runtime: client.
-// Header sticky: logo iLikePDF (sticker solid kuningan brand) + 6 link kategori
-// (tujuan beneran ke homepage #cat-<id>) + link Premium + chip kuota.
+// Header sticky: logo iLikePDF (sticker kotak kuningan, gaya sticker chunky) + nav
+// Beranda / Alat / Privasi (tujuan beneran) + Premium + chip kuota.
 // Di bawah nav: QuotaBar (kuota + User ID kelihatan tanpa geser, ikut sticky),
 // lalu Ticker (teks berjalan strip merah, nggak ikut sticky biar nggak makan layar).
 // MODE ADMIN: desktop Ctrl+Shift+A, HP/klik: ketuk logo 5x dalam 1.5 detik.
@@ -10,7 +10,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Crown } from "lucide-react";
-import { CATS } from "@/lib/registry/cats";
 import { QuotaChip } from "./QuotaChip";
 import { QuotaBar } from "./QuotaBar";
 import { Ticker } from "./Ticker";
@@ -45,11 +44,10 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 border-b-2 border-line bg-base-deep">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" onClick={logoTap} className="group flex items-center gap-2" title="iLikePDF">
+          <Link href="/" onClick={logoTap} className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5" title="iLikePDF">
             <span
               aria-hidden
-              className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink bg-brand transition-transform group-hover:-rotate-6 group-hover:scale-110"
-              style={{ boxShadow: "2px 2px 0 var(--color-ink)" }}
+              className="edge-sm hard-sm grid h-9 w-9 -rotate-6 place-items-center rounded-[10px] bg-brand transition-transform duration-150 group-hover:rotate-0"
             >
               {/* glyph sama kayak app/icon.svg: dokumen + panah konversi */}
               <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden focusable="false">
@@ -68,22 +66,32 @@ export function SiteHeader() {
             </span>
             <span className="text-lg font-extrabold tracking-tight text-text">iLikePDF</span>
           </Link>
+          <span className="hidden whitespace-nowrap text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted opacity-80 lg:inline">
+            tanpa upload · gratis
+          </span>
 
           <nav className="ml-auto flex items-center gap-1 overflow-x-auto text-sm font-bold">
-            {CATS.map((c) => (
-              <Link
-                key={c.id}
-                href={`/#cat-${c.id}`}
-                className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-all hover:border-line hover:bg-surface-hi hover:text-text hover:-translate-y-0.5"
-                title={c.headline}
-              >
-                <c.icon size={15} aria-hidden />
-                <span className="hidden sm:inline">{c.label}</span>
-              </Link>
-            ))}
+            <Link
+              href="/"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+            >
+              Beranda
+            </Link>
+            <Link
+              href="/#alat"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+            >
+              Alat
+            </Link>
+            <Link
+              href="/privacy"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+            >
+              Privasi
+            </Link>
             <Link
               href="/#premium"
-              className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-brand px-2.5 py-1.5 text-brand transition-all hover:-translate-y-0.5"
+              className="edge-sm hard-sm ml-1 flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2.5 py-1.5 text-ink transition-transform hover:-translate-y-0.5"
               title="Beli Premium: kuota harian unlimited"
             >
               <Crown size={15} aria-hidden />
