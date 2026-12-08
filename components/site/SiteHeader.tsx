@@ -12,6 +12,7 @@ import Link from "next/link";
 import { Crown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { QuotaChip } from "./QuotaChip";
+import { LangToggle } from "./LangToggle";
 import { QuotaBar } from "./QuotaBar";
 import { Ticker } from "./Ticker";
 import { AdminPanel } from "./AdminPanel";
@@ -60,7 +61,7 @@ export function SiteHeader() {
             {t("nav.tagline")}
           </span>
 
-          <nav className="ml-auto flex items-center gap-1 text-sm font-bold">
+          <nav className="ml-auto flex flex-wrap items-center justify-end gap-1 text-sm font-bold">
             <Link
               href="/"
               className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
@@ -87,7 +88,10 @@ export function SiteHeader() {
               <Crown size={15} aria-hidden />
               <span className="hidden sm:inline">{t("nav.premium")}</span>
             </Link>
-            <QuotaChip />
+            <LangToggle />
+            <span className="hidden sm:inline-flex">
+              <QuotaChip />
+            </span>
           </nav>
         </div>
         <QuotaBar />

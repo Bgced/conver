@@ -83,12 +83,18 @@
     background-color: var(--color-base-deep);
     color-scheme: dark; /* dropdown select, date picker, scrollbar: mode gelap */
     overscroll-behavior-y: none;
+    /* Jaga-jaga: nggak ada elemen yang boleh bikin halaman bisa digeser
+       horizontal di HP (marquee/mesh/chip lebar tetap ke-clip di kotaknya). */
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
     background-color: var(--color-base);
     color: var(--color-text);
     font-family: var(--font-jakarta), system-ui, sans-serif;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   /* Mesh blob: lapisan tetap, cuma animasi transform (di-composite GPU),

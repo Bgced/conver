@@ -6,11 +6,12 @@
 // dan UI nyembunyiin angkanya — nggak pernah nampilin angka palsu.
 
 import { getUserId } from "@/lib/quota";
+import type { TKey } from "@/lib/i18n";
 
 export type GlobalStats = { people: number; files: number };
 
 const EVT = "conver:stats";
-const REFRESH_MS = 45_000;
+const REFRESH_MS = 15_000;
 
 let cache: GlobalStats | null = null;
 let inflight: Promise<GlobalStats | null> | null = null;
@@ -83,3 +84,28 @@ export function onGlobalStats(cb: (stats: GlobalStats) => void): () => void {
 
 /** Interval refresh yang aman: cuma jalan pas tab kelihatan. */
 export const STATS_REFRESH_MS = REFRESH_MS;
+
+/**
+ * Kalimat statistik yang gramatikal: bentuk tunggal/jamak Inggris diurus di sini
+ * supaya "1 people have converted 1 files" nggak pernah muncul.
+ */
+export function statsLabel(
+  stats: GlobalStats,
+  t: (k: TKey, vars?: Record<string, string | number>) => string,
+  n: (value: number) => string
+): string {
+  const { people, files } = stats;
+  if (people <= 0) {
+    if (files <= 0) return t("stats.none");
+    return files === 1
+      ? t("stats.filesOnlyOne")
+      : t("stats.filesOnly", { n: n(files) });
+  }
+  if (files <= 0) {
+    return people === 1 ? t("stats.peopleOne") : t("stats.people", { n: n(people) });
+  }
+  if (people === 1 && files === 1) return t("stats.bothOneOne");
+  if (people === 1) return t("stats.bothOnePerson", { files: n(files) });
+  if (files === 1) return t("stats.bothOneFile", { people: n(people) });
+  return t("stats.both", { people: n(people), files: n(files) });
+}

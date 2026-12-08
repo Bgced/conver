@@ -46,9 +46,9 @@ export function QuotaBar() {
 
   return (
     <div className="border-b-2 border-line bg-base-deep">
-      <div className="mx-auto flex max-w-6xl items-center gap-2.5 px-4 py-2 sm:px-6">
+      <div className="mx-auto flex max-w-6xl min-w-0 items-center gap-2 px-4 py-2 sm:gap-2.5 sm:px-6">
         <span
-          className="shrink-0 rounded-xl border-2 border-ink px-2.5 py-1 text-xs font-black text-ink"
+          className="shrink-0 truncate rounded-xl border-2 border-ink px-2.5 py-1 text-xs font-black text-ink"
           style={{
             background: habis ? "var(--color-brand-deep)" : "var(--color-brand)",
             color: habis ? "#f6edda" : "var(--color-ink)",
@@ -56,15 +56,21 @@ export function QuotaBar() {
           }}
           title={unlimited ? t("quota.titlePremium") : t("quota.title", { max: QUOTA_PER_DAY })}
         >
-          {unlimited
-            ? t("quota.unlimited")
-            : habis
-              ? t("quota.empty", { n: used, max: QUOTA_PER_DAY })
-              : t("quota.label", { n: used, max: QUOTA_PER_DAY })}
+          {/* HP: cuma angka "0/15" biar nggak mepet; desktop: label penuh. */}
+          <span className="sm:hidden">
+            {unlimited ? "∞" : `${used}/${QUOTA_PER_DAY}`}
+          </span>
+          <span className="hidden sm:inline">
+            {unlimited
+              ? t("quota.unlimited")
+              : habis
+                ? t("quota.empty", { n: used, max: QUOTA_PER_DAY })
+                : t("quota.label", { n: used, max: QUOTA_PER_DAY })}
+          </span>
         </span>
 
         <div
-          className="h-3 min-w-14 flex-1 overflow-hidden rounded-full border-2 border-line bg-surface-hi"
+          className="h-3 min-w-0 flex-1 overflow-hidden rounded-full border-2 border-line bg-surface-hi"
           role="progressbar"
           aria-label={t("quota.barLabel")}
           aria-valuemin={0}
@@ -80,12 +86,12 @@ export function QuotaBar() {
         <button
           type="button"
           onClick={copyId}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text"
+          className="hidden shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text sm:flex"
           title={t("quota.copyIdTitle")}
         >
           {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
-          <span className="hidden sm:inline">ID {uid}</span>
-          <span className="sm:hidden">{uid.replace("IKP-", "")}</span>
+          <span className="hidden md:inline">ID {uid}</span>
+          <span className="md:hidden">{uid.replace("IKP-", "")}</span>
         </button>
       </div>
     </div>

@@ -14,6 +14,7 @@ import {
   cachedStats,
   fetchGlobalStats,
   onGlobalStats,
+  statsLabel,
   type GlobalStats,
 } from "@/lib/stats";
 
@@ -39,21 +40,18 @@ export function StatsBar() {
       if (!document.hidden) load();
     };
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
 
     return () => {
       alive = false;
       off();
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
   }, []);
 
-  const counter =
-    stats && stats.people > 0
-      ? stats.files > 0
-        ? t("stats.both", { people: n(stats.people), files: n(stats.files) })
-        : t("stats.people", { n: n(stats.people) })
-      : null;
+  const counter = stats ? statsLabel(stats, t, n) : null;
 
   return (
     <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">

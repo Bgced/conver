@@ -1,13 +1,13 @@
 // language: TSX, file: components/home/HeroDropzone.tsx, runtime: client.
-// Dropzone hero foto->PDF: nerima gambar, validasi ekstensi/ukuran/jumlah,
-// langsung imagesToPdfEx (HEIC/AVIF/GIF/BMP ikut ke-handle) — hasilnya
-// dikasih tombol Unduh biar pengguna yang milih mau download atau nggak
-// (tanpa auto-download, tanpa nge-route ke /gambar-ke-pdf). Kuota & stats tetap dicatat.
+// Dropzone hero foto->PDF dengan tombol START di depan: pilih/lepas file dulu,
+// file cuma disimpan di daftar (nggak langsung diproses), baru konversi jalan
+// setelah tombol "Start converting" ditekan. Validasi ekstensi/ukuran/jumlah,
+// kuota dipotong saat start, dan hasilnya dikasih tombol Unduh (tanpa auto-download).
 
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2, ArrowRight, X } from "lucide-react";
 import { consumeQuota, recordFiles } from "@/lib/quota";
 import { reportConversion } from "@/lib/stats";
 import { useI18n } from "@/lib/i18n";
@@ -17,15 +17,24 @@ const MAX_FILES = 60;
 const MAX_MB = 80;
 
 export function HeroDropzone() {
-  const { t } = useI18n();
+  const { t, n } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
   const [result, setResult] = useState<{ url: string; name: string } | null>(null);
 
-  async function accept(list: FileList | File[]) {
+  function clearResult() {
+    if (result) {
+      URL.revokeObjectURL(result.url);
+      setResult(null);
+    }
+  }
+
+  /** Terima file dari dialog/drag: validasi dulu, TIDAK langsung mengonversi. */
+  function pick(list: FileList | File[]) {
     if (busy) return;
     const arr = Array.from(list);
     if (arr.length === 0) return;
@@ -48,32 +57,45 @@ export function HeroDropzone() {
         return;
       }
     }
+    setErr(null);
+    clearResult();
+    setFiles(arr);
+  }
+
+  /** Tombol start: kalau belum ada file, buka dialog; kalau ada, proses. */
+  function start() {
+    if (busy) return;
+    if (files.length === 0) {
+      inputRef.current?.click();
+      return;
+    }
+    void convert();
+  }
+
+  async function convert() {
     if (!consumeQuota()) {
       setErr(t("hero.errQuota"));
       return;
     }
     setErr(null);
-    if (result) {
-      URL.revokeObjectURL(result.url);
-      setResult(null);
-    }
+    clearResult();
     setBusy(true);
-    setProg({ done: 0, total: arr.length });
+    setProg({ done: 0, total: files.length });
     try {
       const { imagesToPdfEx } = await import("@/lib/convert");
       const outName =
-        arr.length === 1
-          ? `${arr[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
+        files.length === 1
+          ? `${files[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
           : "foto-ilikepdf.pdf";
       const out = await imagesToPdfEx(
-        arr,
+        files,
         { pageSize: "original", margin: 0, quality: 92 },
         outName,
         (done, total) => setProg({ done, total })
       );
       setResult({ url: URL.createObjectURL(out.blob), name: out.name });
-      recordFiles(arr.length);
-      void reportConversion(arr.length);
+      recordFiles(files.length);
+      void reportConversion(files.length);
     } catch (e) {
       setErr(e instanceof Error && e.message ? e.message : t("hero.errFail"));
     } finally {
@@ -84,6 +106,51 @@ export function HeroDropzone() {
 
   return (
     <div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ACCEPT.join(",")}
+        multiple
+        hidden
+        onChange={(e) => {
+          if (e.target.files) pick(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {/* Tombol utama di depan: Start converting */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={start}
+          disabled={busy}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-brand px-6 py-3.5 text-base font-black text-ink shadow-[0_4px_0_0_var(--color-line)] transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        >
+          {busy ? (
+            <Loader2 size={18} aria-hidden className="animate-spin" />
+          ) : (
+            <Camera size={18} aria-hidden />
+          )}
+          {busy ? t("hero.busy") : t("hero.start")}
+          {!busy && <ArrowRight size={18} aria-hidden />}
+        </button>
+        {files.length > 0 && !busy && (
+          <button
+            type="button"
+            onClick={() => {
+              setFiles([]);
+              clearResult();
+              setErr(null);
+              inputRef.current?.click();
+            }}
+            className="rounded-2xl border-2 border-line bg-surface px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
+          >
+            {t("hero.change")}
+          </button>
+        )}
+      </div>
+
+      {/* Dropzone: target drag & drop + jalur pilih file kedua */}
       <div
         role="button"
         tabIndex={0}
@@ -104,53 +171,64 @@ export function HeroDropzone() {
         onDrop={(e) => {
           e.preventDefault();
           setDrag(false);
-          if (!busy) accept(e.dataTransfer.files);
+          if (!busy) pick(e.dataTransfer.files);
         }}
-        className={`group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-[3px] border-dashed px-6 py-8 text-center transition-all hover:-translate-y-1 hover:shadow-2xl ${
+        className={`mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-[3px] border-dashed px-5 py-5 text-center transition-all ${
           busy
             ? "border-line bg-surface/80"
             : drag
-              ? "border-brand bg-surface-hi scale-[1.02]"
-              : "border-line bg-surface/80 hover:border-brand"
+              ? "border-brand bg-surface-hi"
+              : "border-line bg-surface/70 hover:border-brand"
         }`}
       >
-        <span
-          aria-hidden
-          className="edge-sm hard-sm grid h-14 w-14 place-items-center rounded-2xl bg-brand transition-transform group-hover:rotate-12 group-hover:scale-110"
-        >
-          {busy ? (
-            <Loader2 size={26} aria-hidden color="var(--color-ink)" className="animate-spin" />
-          ) : (
-            <Camera size={26} aria-hidden color="var(--color-ink)" />
-          )}
-        </span>
-        <p className="text-lg font-extrabold text-text">
-          {busy ? t("hero.busy") : t("hero.drop")}
-        </p>
-        <p className="text-sm font-semibold text-muted">
+        <p className="text-sm font-extrabold text-text">{t("hero.orDrop")}</p>
+        <p className="text-xs font-semibold text-muted">
           {busy
             ? prog
               ? `${prog.done}/${prog.total}`
               : t("hero.busy")
             : t("hero.choose")}
         </p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPT.join(",")}
-          multiple
-          hidden
-          onChange={(e) => {
-            if (e.target.files) accept(e.target.files);
-            e.target.value = "";
-          }}
-        />
       </div>
+
+      {/* File terpilih */}
+      {files.length > 0 && (
+        <div className="mt-3 rounded-2xl border-2 border-line bg-surface-hi px-4 py-3">
+          <p className="text-xs font-black uppercase tracking-wider text-muted">
+            {t("hero.selected", { n: n(files.length) })}
+          </p>
+          <ul className="mt-1 grid gap-0.5">
+            {files.slice(0, 4).map((f) => (
+              <li key={`${f.name}:${f.size}`} className="truncate text-sm font-bold text-text">
+                {f.name}
+              </li>
+            ))}
+            {files.length > 4 && (
+              <li className="text-xs font-semibold text-muted">+{n(files.length - 4)}</li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {/* Progress */}
+      {busy && (
+        <div className="mt-3">
+          <div className="h-3 overflow-hidden rounded-full border-2 border-line bg-base-deep">
+            <div
+              className={`relative h-full rounded-full ${prog ? "transition-all" : "bar-indeterminate"}`}
+              style={{
+                width: prog && prog.total > 0 ? `${Math.round((prog.done / prog.total) * 100)}%` : "100%",
+                background: "var(--color-brand)",
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Hasil */}
       {result && !busy && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
-          <p className="text-sm font-bold text-text">
-            {t("hero.pdfReady", { name: result.name })}
-          </p>
+          <p className="text-sm font-bold text-text">{t("hero.pdfReady", { name: result.name })}</p>
           <a
             href={result.url}
             download={result.name}
@@ -161,15 +239,17 @@ export function HeroDropzone() {
           <button
             type="button"
             onClick={() => {
-              URL.revokeObjectURL(result.url);
-              setResult(null);
+              clearResult();
+              setFiles([]);
             }}
-            className="rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-sm font-bold text-text transition-all hover:-translate-y-0.5"
+            className="flex items-center gap-1.5 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-sm font-bold text-text transition-all hover:-translate-y-0.5"
           >
+            <X size={14} aria-hidden />
             {t("ws.reset")}
           </button>
         </div>
       )}
+
       {err && (
         <p className="mt-3 rounded-xl border-2 border-danger bg-danger/10 px-3 py-2 text-sm font-bold text-text">
           {err}

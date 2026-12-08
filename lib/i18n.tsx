@@ -1,12 +1,13 @@
 // language: TSX, file: lib/i18n.tsx, runtime: client (provider dipasang di layout).
-// Default Inggris. Kalau setelan browser (Chrome/Android/OS) minta Indonesia lewat
-// navigator.languages, teks ditukar otomatis. Nggak ada tombol bahasa di web.
+// Default SELALU Inggris. Operator bisa ganti ke Indonesia lewat saklar ID | EN
+// di header; pilihannya disimpan di localStorage (conver.lang.v1). Setelan browser
+// sudah nggak dipakai, biar tampilan awal konsisten Inggris buat semua orang.
 // Server merender Inggris dulu (HTML awal + SEO konsisten default), lalu hydrate
-// menukar ke Indonesia kalau browser-nya Indonesia.
+// memasang pilihan tersimpan kalau ada.
 
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "id";
 
@@ -19,6 +20,7 @@ const EN = {
   "nav.tagline": "no upload · free",
   "nav.menu": "Open menu",
   "nav.close": "Close menu",
+  "lang.label": "Language",
   "quota.label": "Today's quota: {n}/{max}",
   "quota.empty": "Quota used up: {n}/{max}",
   "quota.unlimited": "Premium: unlimited",
@@ -46,6 +48,10 @@ const EN = {
   "hero.camera": "Camera",
   "hero.gallery": "Gallery",
   "hero.choose": "Choose files",
+  "hero.orDrop": "or drop files here",
+  "hero.selected": "{n} files ready",
+  "hero.change": "Change files",
+  "hero.errNeed": "Pick at least one photo first.",
   "hero.busy": "Working",
   "hero.pdfReady": "PDF ready — {name}",
   "hero.ariaBusy": "Converting photos to PDF",
@@ -161,6 +167,12 @@ const EN = {
   "stats.both": "{people} people have converted {files} files here",
   "stats.people": "{n} people have converted files here",
   "stats.filesOnly": "{n} files converted",
+  "stats.none": "No conversions counted yet — be the first",
+  "stats.bothOneOne": "1 person has converted 1 file here",
+  "stats.bothOnePerson": "1 person has converted {files} files here",
+  "stats.bothOneFile": "{people} people have converted 1 file here",
+  "stats.peopleOne": "1 person has converted files here",
+  "stats.filesOnlyOne": "1 file converted",
   "stats.title": "Counted anonymously on the server: one random device ID and the number of finished files. No filenames, no document content.",
   "privacy.sticker1": "privacy first",
   "privacy.sticker2": "no upload",
@@ -207,6 +219,7 @@ const ID: Record<TKey, string> = {
   "nav.tagline": "tanpa upload · gratis",
   "nav.menu": "Buka menu",
   "nav.close": "Tutup menu",
+  "lang.label": "Bahasa",
   "quota.label": "Kuota hari ini: {n}/{max}",
   "quota.empty": "Kuota habis: {n}/{max}",
   "quota.unlimited": "Premium: unlimited",
@@ -234,6 +247,10 @@ const ID: Record<TKey, string> = {
   "hero.camera": "Kamera",
   "hero.gallery": "Galeri",
   "hero.choose": "Pilih file",
+  "hero.orDrop": "atau taruh file di sini",
+  "hero.selected": "{n} file siap",
+  "hero.change": "Ganti file",
+  "hero.errNeed": "Pilih minimal satu foto dulu.",
   "hero.busy": "Sedang diproses",
   "hero.pdfReady": "PDF siap — {name}",
   "hero.ariaBusy": "Lagi ngubah foto ke PDF",
@@ -349,6 +366,12 @@ const ID: Record<TKey, string> = {
   "stats.both": "{people} orang udah convert {files} file di sini",
   "stats.people": "{n} orang udah convert file di sini",
   "stats.filesOnly": "{n} file udah dikonversi",
+  "stats.none": "Belum ada konversi tercatat — jadi yang pertama",
+  "stats.bothOneOne": "1 orang udah convert 1 file di sini",
+  "stats.bothOnePerson": "1 orang udah convert {files} file di sini",
+  "stats.bothOneFile": "{people} orang udah convert 1 file di sini",
+  "stats.peopleOne": "1 orang udah convert file di sini",
+  "stats.filesOnlyOne": "1 file udah dikonversi",
   "stats.title": "Dihitung anonim di server: cuma ID perangkat acak dan jumlah file yang kelar. Nggak ada nama file atau isi dokumen.",
   "privacy.sticker1": "privasi dulu",
   "privacy.sticker2": "tanpa upload",
@@ -384,6 +407,8 @@ const ID: Record<TKey, string> = {
   "errpage.code": "Kode: {code}",
 };
 
+/** Deteksi bahasa dari setelan browser. Tidak dipakai UI (default selalu Inggris),
+ *  disimpan buat tooling/eksperimen yang masih butuh. */
 export function detectLang(): Lang {
   if (typeof navigator === "undefined") return "en";
   const raw = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
@@ -398,23 +423,41 @@ export function formatNumber(value: number, lang: Lang): string {
 
 type Ctx = {
   lang: Lang;
+  setLang: (next: Lang) => void;
   t: (k: TKey, vars?: Record<string, string | number>) => string;
   n: (value: number) => string;
 };
 
 const LangCtx = createContext<Ctx>({
   lang: "en",
+  setLang: () => {},
   t: (k) => EN[k],
   n: (value) => new Intl.NumberFormat("en-US").format(value),
 });
 
-export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+const KEY_LANG = "conver.lang.v1";
 
-  // Tukar bahasa setelah mount, cuma kalau setelan browser minta Indonesia.
-  // Sengaja nggak disimpan di localStorage: satu-satunya sumber = setelan browser.
+export function LangProvider({ children }: { children: ReactNode }) {
+  // Default SELALU Inggris. Pilihan manual (tombol ID/EN) disimpan di
+  // localStorage; setelan browser nggak dipakai lagi biar tampilan awal konsisten.
+  const [lang, setLangState] = useState<Lang>("en");
+
   useEffect(() => {
-    setLang(detectLang());
+    try {
+      const saved = window.localStorage.getItem(KEY_LANG);
+      if (saved === "id" || saved === "en") setLangState(saved);
+    } catch {
+      // localStorage diblokir: tetap Inggris
+    }
+  }, []);
+
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    try {
+      window.localStorage.setItem(KEY_LANG, next);
+    } catch {
+      // gagal simpan bukan alasan gagalin ganti bahasa
+    }
   }, []);
 
   useEffect(() => {
@@ -425,6 +468,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
     const table = lang === "id" ? ID : EN;
     return {
       lang,
+      setLang,
       t: (k, vars) => {
         const tpl = table[k] ?? EN[k];
         if (!vars) return tpl;
@@ -432,7 +476,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
       },
       n: (v) => formatNumber(v, lang),
     };
-  }, [lang]);
+  }, [lang, setLang]);
 
   return <LangCtx.Provider value={value}>{children}</LangCtx.Provider>;
 }

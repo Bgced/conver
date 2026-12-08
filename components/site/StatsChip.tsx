@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { cachedStats, fetchGlobalStats, onGlobalStats, type GlobalStats } from "@/lib/stats";
+import { cachedStats, fetchGlobalStats, onGlobalStats, statsLabel, type GlobalStats } from "@/lib/stats";
 
 export function StatsChip() {
   const { t, n } = useI18n();
@@ -16,24 +16,26 @@ export function StatsChip() {
 
   useEffect(() => {
     let alive = true;
-    void fetchGlobalStats().then((next) => {
-      if (alive && next) setStats(next);
-    });
+    const load = () => {
+      void fetchGlobalStats().then((next) => {
+        if (alive && next) setStats(next);
+      });
+    };
+    load();
     const off = onGlobalStats((next) => {
       if (alive) setStats(next);
     });
+    window.addEventListener("focus", load);
     return () => {
       alive = false;
       off();
+      window.removeEventListener("focus", load);
     };
   }, []);
 
-  if (!stats || stats.people <= 0) return null;
+  if (!stats) return null;
 
-  const label =
-    stats.files > 0
-      ? t("stats.both", { people: n(stats.people), files: n(stats.files) })
-      : t("stats.people", { n: n(stats.people) });
+  const label = statsLabel(stats, t, n);
 
   return (
     <span
