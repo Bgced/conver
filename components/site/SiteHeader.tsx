@@ -46,8 +46,8 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b-2 border-line bg-base-deep">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" onClick={logoTap} className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5" title="iLikePDF">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-3">
+          <Link href="/" onClick={logoTap} className="group order-1 inline-flex min-h-[44px] shrink-0 items-center gap-2.5" title="iLikePDF">
             <span
               aria-hidden
               className="edge-sm hard-sm grid h-9 w-9 -rotate-6 place-items-center rounded-[10px] bg-brand text-ink transition-transform duration-150 group-hover:rotate-0"
@@ -57,11 +57,13 @@ export function SiteHeader() {
             </span>
             <span className="text-lg font-extrabold tracking-tight text-text">iLikePDF</span>
           </Link>
-          <span className="hidden whitespace-nowrap text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted opacity-80 lg:inline">
+          <span className="order-2 hidden whitespace-nowrap text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted opacity-80 lg:inline">
             {t("nav.tagline")}
           </span>
 
-          <nav className="ml-auto flex flex-wrap items-center justify-end gap-1 text-sm font-bold">
+          {/* HP: nav turun ke baris sendiri (satu baris, bisa digeser) biar header
+              nggak jadi 5 baris dan makan seperempat layar; desktop tetap sebaris. */}
+          <nav className="order-3 -mx-1 flex w-full flex-nowrap items-center gap-0.5 overflow-x-auto px-1 text-sm font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-3 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
             <Link
               href="/"
               className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
@@ -86,9 +88,12 @@ export function SiteHeader() {
             >
               {t("nav.privacy")}
             </Link>
+          </nav>
+
+          <span className="order-2 ml-auto flex items-center gap-1 sm:order-4 sm:ml-0">
             <Link
               href="/#premium"
-              className="edge-sm hard-sm ml-1 flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2.5 py-1.5 text-ink transition-transform hover:-translate-y-0.5"
+              className="edge-sm hard-sm flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2.5 py-1.5 text-ink transition-transform hover:-translate-y-0.5"
               title={t("nav.premiumTitle")}
             >
               <Crown size={15} aria-hidden />
@@ -98,7 +103,7 @@ export function SiteHeader() {
             <span className="hidden sm:inline-flex">
               <QuotaChip />
             </span>
-          </nav>
+          </span>
         </div>
         <QuotaBar />
         <Ticker />

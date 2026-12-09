@@ -35,7 +35,7 @@ export function Ticker() {
   ];
 
   return (
-    <div className="ticker relative border-b-2 border-line bg-brand text-ink">
+    <div className="ticker relative hidden border-b-2 border-line bg-brand text-ink sm:block">
       <div className="ticker-track py-1.5 pl-4 text-xs font-black uppercase tracking-wide">
         <Group items={items} />
         <Group items={items} hidden />

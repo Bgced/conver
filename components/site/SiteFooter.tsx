@@ -13,7 +13,7 @@ import { StatsBar } from "./StatsBar";
 export function SiteFooter() {
   const { t, lang } = useI18n();
   return (
-    <footer className="mt-14 border-t-2 border-line bg-base-deep">
+    <footer className="mt-14 border-t-2 border-line bg-base-deep pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <div>
           <p className="text-xl font-extrabold text-text">iLikePDF</p>
