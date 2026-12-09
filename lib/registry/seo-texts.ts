@@ -994,17 +994,17 @@ export const SEO: Record<string, SeoText> = {
 
   "scan-dokumen": {
     title: "Scan Dokumen - Foto Jadi PDF Putih ala Scanner",
-    description: "Scan dokumen dari kamera atau galeri: sudut foto otomatis kecrop, latar jadi putih bersih, hasil PDF kecil. Gratis tanpa upload, langsung di browser.",
+    description: "Scan dokumen dari kamera atau galeri: rasio foto tetap utuh (tanpa crop), latar jadi putih bersih, hasil PDF kecil. Gratis tanpa upload, langsung di browser.",
     h1: "Scan Dokumen",
     body: [
-      "Foto kertas dokumen sering keliatan kusam, miring, dan latarnya gelap. Tool ini memprosesnya kayak CamScanner: sudut halaman otomatis ke-deteksi dan ke-warp jadi lurus, terus latar kertasnya di-stretch jadi putih bersih sambil tulisannya tetap tegas — hasilnya keliatan seperti dokumen hasil scan beneran.",
+      "Foto kertas dokumen sering keliatan kusam dan latarnya gelap. Tool ini memprosesnya: latar kertas di-stretch jadi putih bersih sambil tulisannya tetap tegas — hasilnya keliatan seperti dokumen hasil scan beneran. Rasio dan seluruh tepi foto tetap utuh, jadi nggak ada tulisan yang kepotong.",
       "Dua cara masukin foto: langsung lewat kamera HP (tombol \"Ambil foto langsung dari kamera\") atau pilih dari galeri, boleh banyak sekaligus buat dokumen multi-halaman. Foto HEIC dari iPhone juga otomatis kebuka. Semua prosesnya jalan di browser kamu, foto nggak pernah diunggah ke server mana pun.",
       "Hasilnya sengaja dikompres biar file-nya kecil: sisi maksimal 2000 piksel dengan kualitas JPEG yang bisa diatur (default 60), jadi satu halaman scan biasanya cuma ratusan kilobyte. Keluar sebagai PDF multi-halaman, atau JPG per foto kalau kamu pilih format JPG.",
     ],
     faq: [
-      { q: "Foto saya diunggah ke server?", a: "Tidak. Deteksi sudut, pemutihan, dan kompresi semuanya berjalan di browser kamu." },
+      { q: "Foto saya diunggah ke server?", a: "Tidak. Pemutihan latar dan kompresi semuanya berjalan di browser kamu." },
       { q: "Hasilnya bisa kecil file-nya?", a: "Bisa. Atur slider kualitas JPEG makin rendah makin kecil; default 60 biasanya cukup buat hasil tajam ratusan KB per halaman." },
-      { q: "Foto HP yang miring gimana?", a: "Sudut halaman otomatis ke-deteksi lalu di-warp jadi lurus. Kalau deteksinya ragu, foto dipakai apa adanya tanpa dipotong." },
+      { q: "Foto HP yang miring gimana?", a: "Foto dipakai apa adanya: rasio dan seluruh tepi dokumen tetap utuh, nggak ada auto-crop yang bisa motong tulisan." },
       { q: "Bisa langsung dari kamera?", a: "Bisa, lewat tombol kamera di halaman ini (khusus HP). Dari galeri juga bisa, bahkan banyak file sekaligus." },
       { q: "Foto iPhone format HEIC bisa?", a: "Bisa, otomatis dikonversi ke JPEG dulu selesai diproses." },
     ],

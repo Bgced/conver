@@ -202,10 +202,10 @@ export const PART5: Record<string, SeoText> = {
   "scan-dokumen": {
     title: "Scan a Document with Your Camera",
     description:
-      "Photograph a document: corners straightened, background cleaned to white, small PDF out. Free, no upload, on your device.",
+      "Photograph a document: original aspect ratio kept (no crop), background cleaned to white, small PDF out. Free, no upload, on your device.",
     h1: "Scan a document",
     body: [
-      "No scanner nearby? Use the camera or a gallery photo, and this tool crops the paper, straightens the perspective, lifts the background to white, and produces a compact PDF.",
+      "No scanner nearby? Use the camera or a gallery photo, and this tool lifts the background to white and produces a compact PDF. The original aspect ratio and every edge of the photo are kept, so no text gets cut off.",
       "Multiple pages are supported, each photo becomes a page. Everything runs in your browser, so a signed contract never leaves your phone.",
     ],
     faq: [

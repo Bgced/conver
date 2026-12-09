@@ -1,8 +1,8 @@
 // language: TSX, file: components/home/HeroDropzone.tsx, runtime: client.
-// Dropzone hero dengan pemilih format tujuan: pilih/lepas file dulu, pilih mau
-// dikonversi jadi apa (PDF / JPG / PNG / WebP), baru konversi jalan setelah
-// tombol "Start converting" ditekan. Validasi ekstensi/ukuran/jumlah, kuota
-// dipotong saat start, hasilnya dikasih tombol unduh (per file atau ZIP semua),
+// Dropzone hero dengan pemilih format tujuan: pilih/lepas file langsung ikut
+// dieksekusi (tanpa tombol Start sebagai gerbang — download langsung muncul
+// begitu konversi matang), validasi ekstensi/ukuran/jumlah, kuota dipotong
+// saat start, hasilnya dikasih tombol unduh (per file atau ZIP semua),
 // tanpa auto-download.
 //
 // Kekalahan konversi TIDAK BOLEH diam-diam: pesan error dari pipeline gambar
@@ -143,6 +143,9 @@ export function HeroDropzone() {
     setErr(null);
     clearResults();
     setFiles(arr);
+    // Langsung jalan begitu file masuk — tombol download muncul tanpa perlu
+    // klik Start dulu. Tombol Start tetap ada buat re-run / ganti format.
+    void convert(arr);
   }
 
   /** Tombol start: kalau belum ada file, buka dialog; kalau ada, proses. */
@@ -159,7 +162,7 @@ export function HeroDropzone() {
     void convert();
   }
 
-  async function convert() {
+  async function convert(list: File[] = files) {
     if (!consumeQuota()) {
       setErr(t("hero.errQuota"));
       return;
@@ -167,26 +170,26 @@ export function HeroDropzone() {
     setErr(null);
     clearResults();
     setBusy(true);
-    setProg({ done: 0, total: files.length });
+    setProg({ done: 0, total: list.length });
     try {
       if (target === "pdf") {
         const { imagesToPdfEx } = await import("@/lib/convert");
         const outName =
-          files.length === 1
-            ? `${files[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
+          list.length === 1
+            ? `${list[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
             : "photos-ilikepdf.pdf";
         const out = await imagesToPdfEx(
-          files,
+          list,
           { pageSize: "original", margin: 0, quality: 92 },
           outName,
           (done, total) => setProg({ done, total })
         );
         setResults([{ url: URL.createObjectURL(out.blob), name: out.name, blob: out.blob }]);
-        recordFiles(files.length);
-        void reportConversion(files.length);
+        recordFiles(list.length);
+        void reportConversion(list.length);
       } else {
         const { imagesToRaster } = await import("@/lib/image");
-        const outs = await imagesToRaster(files, { format: target }, (done, total) =>
+        const outs = await imagesToRaster(list, { format: target }, (done, total) =>
           setProg({ done, total })
         );
         setResults(

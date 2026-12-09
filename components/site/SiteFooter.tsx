@@ -1,5 +1,7 @@
 // language: TSX, file: components/site/SiteFooter.tsx, runtime: client.
-// Footer gelap (tinta, bukan putih) + penegas privasi: konversi jalan di browser.
+// Footer pakai token tema (bg-base-deep): gelap arang di tema gelap, krem hangat
+// di tema terang — bukan tinta hitam paksa yang bikin mode putih punya strip
+// hitam di paling bawah. Netral hangat ini paling stabil di IPS, OLED, AMOLED.
 
 "use client";
 
@@ -11,7 +13,7 @@ import { StatsBar } from "./StatsBar";
 export function SiteFooter() {
   const { t, lang } = useI18n();
   return (
-    <footer className="mt-14 border-t-2 border-line bg-ink/90">
+    <footer className="mt-14 border-t-2 border-line bg-base-deep">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <div>
           <p className="text-xl font-extrabold text-text">iLikePDF</p>

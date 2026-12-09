@@ -124,7 +124,13 @@ function dedupe(list: File[]): File[] {
     const arr = Array.from(list);
     if (arr.length === 0) return;
     const known = (tool.exts ?? []).map((e) => e.toLowerCase());
-    const pool = tool.multiple ? dedupe([...files, ...arr]).slice(0, maxFiles) : arr.slice(0, 1);
+    // Kalau hasil konversi lama masih ada, file baru dianggap batch baru:
+    // daftar lama dibuang, hasil baru berdiri sendiri (nggak nyatu ke hasil
+    // sebelumnya, misalnya scan dokumen yang ketumpuk jadi satu PDF).
+    const freshBatch = status === "done" && results.length > 0;
+    const pool = tool.multiple
+      ? dedupe([...(freshBatch ? [] : files), ...arr]).slice(0, maxFiles)
+      : arr.slice(0, 1);
 
     for (const f of arr) {
       const ext = (f.name.toLowerCase().split(".").pop() ?? "");
@@ -166,6 +172,7 @@ function dedupe(list: File[]): File[] {
       }
     }
 
+    if (freshBatch) reset();
     setError(null);
     setFiles(pool);
   }

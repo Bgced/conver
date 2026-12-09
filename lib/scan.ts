@@ -1,9 +1,9 @@
 // language: TypeScript, file: lib/scan.ts, runtime: browser (canvas), fungsi murni di-export buat tes.
-// Scanner ala CamScanner, 100% client-side: deteksi sudut dokumen (Otsu + komponen
-// terhubung terbesar, fallback full-frame kalau deteksi ragu) -> warp perspektif
-// (grid bilinear quad->persegi, nggak butuh homography) -> kurva "paper putih"
-// (percentile stretch luminance, warna tetap) -> JPEG kompres -> PDF multi-halaman
-// atau JPG. Kecil: default kualitas 60, sisi maksimal 2000px (PDF @ 150dpi).
+// Scanner dokumen 100% client-side: latar diputihkan (percentile stretch
+// luminance, warna tetap) -> JPEG kompres -> PDF multi-halaman atau JPG.
+// RASIO ASLI SELALU DIPERTAHANKAN: nggak ada crop/warp ke sudut dokumen, karena
+// deteksi sudut yang meleset bikin tepi/tulisan terpotong. Kecil: default
+// kualitas 60, sisi maksimal 2000px (PDF @ 150dpi).
 
 import type { OutFile, ProgressFn } from "./convert";
 
@@ -319,15 +319,10 @@ async function scanOne(file: File): Promise<{ bytes: Uint8Array; w: number; h: n
   if (!ctx) throw new Error("Canvas browser kamu nggak dukung (coba browser lain).");
   const src = ctx.getImageData(0, 0, cw, ch);
 
-  // 1) deteksi sudut dokumen (fallback full-frame)
-  const quad = detectQuad(src.data, cw, ch);
-  const full: Quad = [
-    { x: 0, y: 0 },
-    { x: cw - 1, y: 0 },
-    { x: cw - 1, y: ch - 1 },
-    { x: 0, y: ch - 1 },
-  ];
-  const warped = warpQuad(src, quad ?? full);
+  // 1) RASIO DIJAGA: output selalu pakai frame asli, tanpa crop/warp ke quad.
+  // Deteksi sudut bisa meleset 1-2% ke dalam kertas dan bikin tepi dokumen /
+  // tulisan terpotong; user minta rasio foto nggak berubah sama sekali.
+  const warped = src;
 
   // 2) putihkan kertas: stretch persentil + kontras ringan
   const hist = histogram(warped.data);
