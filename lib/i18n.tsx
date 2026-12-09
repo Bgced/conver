@@ -55,6 +55,7 @@ const EN = {
   "hero.formatLabel": "Output format",
   "hero.filesReady": "{n} files ready to download",
   "hero.zip": "Download all as ZIP",
+  "hero.quotaBtn": "Quota used up today",
   "hero.errNeed": "Pick at least one photo first.",
   "hero.busy": "Working",
   "hero.pdfReady": "PDF ready — {name}",

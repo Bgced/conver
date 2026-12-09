@@ -7,9 +7,9 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Loader2, ArrowRight, X, Package } from "lucide-react";
-import { consumeQuota, recordFiles } from "@/lib/quota";
+import { consumeQuota, getQuota, isPremium, recordFiles } from "@/lib/quota";
 import { reportConversion } from "@/lib/stats";
 import { useI18n } from "@/lib/i18n";
 
@@ -34,6 +34,7 @@ type Result = { url: string; name: string; blob: Blob };
 export function HeroDropzone() {
   const { t, n } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [target, setTarget] = useState<Target>("pdf");
   const [drag, setDrag] = useState(false);
@@ -41,6 +42,23 @@ export function HeroDropzone() {
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
   const [results, setResults] = useState<Result[]>([]);
+  // Sisa kuota: null = belum tau (SSR), Number.POSITIVE_INFINITY = Premium.
+  // Disegarkan tiap event "conver:quota" biar tombol Start selalu jujur.
+  const [quotaLeft, setQuotaLeft] = useState<number | null>(null);
+
+  useEffect(() => {
+    const sync = () => setQuotaLeft(isPremium() ? Number.POSITIVE_INFINITY : getQuota().left);
+    sync();
+    window.addEventListener("conver:quota", sync);
+    return () => window.removeEventListener("conver:quota", sync);
+  }, []);
+
+  // Hasil muncul di bawah; di HP bisa kegeletar di bawah layar — auto-gulir ke terlihat.
+  useEffect(() => {
+    if (results.length > 0) {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [results]);
 
   function clearResults() {
     for (const r of results) URL.revokeObjectURL(r.url);
@@ -79,6 +97,10 @@ export function HeroDropzone() {
   /** Tombol start: kalau belum ada file, buka dialog; kalau ada, proses. */
   function start() {
     if (busy) return;
+    if (quotaBlocked) {
+      setErr(t("hero.errQuota"));
+      return;
+    }
     if (files.length === 0) {
       inputRef.current?.click();
       return;
@@ -169,6 +191,10 @@ export function HeroDropzone() {
     setErr(null);
   }
 
+  /** Kuota hari ini habis: tombol Start mati dan jujur bilang kenapa. */
+  const quotaBlocked =
+    quotaLeft !== null && quotaLeft !== Number.POSITIVE_INFINITY && quotaLeft <= 0;
+
   return (
     <div>
       <input
@@ -219,16 +245,20 @@ export function HeroDropzone() {
         <button
           type="button"
           onClick={start}
-          disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-brand px-6 py-3.5 text-base font-black text-ink shadow-[0_4px_0_0_var(--color-line)] transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          disabled={busy || quotaBlocked}
+          className={`flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-6 py-3.5 text-base font-black transition-all sm:w-auto ${
+            quotaBlocked
+              ? "border-line bg-surface text-muted"
+              : "border-ink bg-brand text-ink shadow-[0_4px_0_0_var(--color-line)] hover:-translate-y-1 active:translate-y-0 active:shadow-none"
+          } disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {busy ? (
             <Loader2 size={18} aria-hidden className="animate-spin" />
           ) : (
             <Camera size={18} aria-hidden />
           )}
-          {busy ? t("hero.busy") : t("hero.start")}
-          {!busy && <ArrowRight size={18} aria-hidden />}
+          {quotaBlocked ? t("hero.quotaBtn") : busy ? t("hero.busy") : t("hero.start")}
+          {!busy && !quotaBlocked && <ArrowRight size={18} aria-hidden />}
         </button>
         {files.length > 0 && !busy && (
           <button
@@ -321,7 +351,7 @@ export function HeroDropzone() {
 
       {/* Hasil */}
       {results.length > 0 && !busy && (
-        <div className="mt-4 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
+        <div ref={resultRef} className="mt-4 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
           {results.length === 1 ? (
             <p className="text-sm font-bold text-text">
               {target === "pdf"
