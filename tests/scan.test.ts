@@ -10,6 +10,9 @@ import {
   whitePoint,
   histogram,
   applyScanCurve,
+  expandQuad,
+  whiteOutQuad,
+  type Quad,
 } from "@/lib/scan";
 import { loadEntry, allSlugs } from "@/lib/registry";
 import { SEO } from "@/lib/registry/seo-texts";
@@ -134,6 +137,47 @@ describe("kurva putih scan", () => {
     const data = new Uint8ClampedArray([200, 190, 150, 255]);
     const hist = histogram(data);
     expect(hist[200]).toBe(1);
+  });
+});
+
+describe("putih total di luar kertas (ala CamScanner)", () => {
+  it("expandQuad melebarkan sudut tapi tetap di dalam frame", () => {
+    const q: Quad = [
+      { x: 10, y: 10 },
+      { x: 90, y: 10 },
+      { x: 90, y: 90 },
+      { x: 10, y: 90 },
+    ];
+    const out = expandQuad(q, 100, 100, 0.02);
+    expect(out[0]!.x).toBeLessThan(10);
+    expect(out[0]!.y).toBeLessThan(10);
+    expect(out[0]!.x).toBeGreaterThanOrEqual(0);
+    expect(out[2]!.x).toBeLessThanOrEqual(99);
+  });
+
+  it("whiteOutQuad memutihkan luar quad, isi quad tidak disentuh", () => {
+    const w = 10;
+    const h = 10;
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = 100;
+      data[i + 1] = 100;
+      data[i + 2] = 100;
+      data[i + 3] = 255;
+    }
+    const img = { data, width: w, height: h } as unknown as ImageData;
+    const q: Quad = [
+      { x: 3, y: 3 },
+      { x: 7, y: 3 },
+      { x: 7, y: 7 },
+      { x: 3, y: 7 },
+    ];
+    whiteOutQuad(img, q);
+    const px = (x: number, y: number) => data[(y * w + x) * 4];
+    expect(px(0, 0)).toBe(255);
+    expect(px(9, 9)).toBe(255);
+    expect(px(0, 5)).toBe(255);
+    expect(px(5, 5)).toBe(100);
   });
 });
 

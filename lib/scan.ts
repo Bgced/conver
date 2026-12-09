@@ -199,6 +199,65 @@ export function detectQuad(data: Uint8ClampedArray, w: number, h: number): Quad 
   return order;
 }
 
+/** Perluas quad sedikit ke luar (default 2%) biar margin kertas nggak ikut putih. */
+export function expandQuad(q: Quad, w: number, h: number, ratio = 0.02): Quad {
+  const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4;
+  const cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+  const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v));
+  return q.map((p) => ({
+    x: clamp(p.x + (p.x - cx) * ratio, w - 1),
+    y: clamp(p.y + (p.y - cy) * ratio, h - 1),
+  })) as Quad;
+}
+
+/** Putihkan semua piksel DI LUAR quad (scanline fill), ala CamScanner: meja/latar
+ *  hilang jadi putih penuh, tapi ukuran frame & rasio foto TIDAK berubah. */
+export function whiteOutQuad(img: ImageData, q: Quad): void {
+  const w = img.width;
+  const h = img.height;
+  const d = img.data;
+  const edges: [Pt, Pt][] = [
+    [q[0], q[1]],
+    [q[1], q[2]],
+    [q[2], q[3]],
+    [q[3], q[0]],
+  ];
+  for (let y = 0; y < h; y++) {
+    const yc = y + 0.5;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    for (const [a, b] of edges) {
+      if ((a.y <= yc && b.y > yc) || (b.y <= yc && a.y > yc)) {
+        const t = (yc - a.y) / (b.y - a.y);
+        const x = a.x + t * (b.x - a.x);
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+      }
+    }
+    if (minX === Infinity) {
+      // Baris ini sama sekali nggak motong kertas -> seluruh baris putih.
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        d[i] = 255;
+        d[i + 1] = 255;
+        d[i + 2] = 255;
+        d[i + 3] = 255;
+      }
+      continue;
+    }
+    const x0 = Math.max(0, Math.floor(minX));
+    const x1 = Math.min(w, Math.ceil(maxX));
+    for (let x = 0; x < w; x++) {
+      if (x >= x0 && x < x1) continue;
+      const i = (y * w + x) * 4;
+      d[i] = 255;
+      d[i + 1] = 255;
+      d[i + 2] = 255;
+      d[i + 3] = 255;
+    }
+  }
+}
+
 /** Warp quad dokumen ke persegi: iterasi grid (u,v) langsung, sampling bilinear dari sumber. */
 export function warpQuad(src: ImageData, q: Quad): ImageData {
   const [tl, tr, br, bl] = q;
@@ -323,13 +382,19 @@ async function scanOne(file: File): Promise<{ bytes: Uint8Array; w: number; h: n
   // Deteksi sudut bisa meleset 1-2% ke dalam kertas dan bikin tepi dokumen /
   // tulisan terpotong; user minta rasio foto nggak berubah sama sekali.
   const warped = src;
+  // Deteksi kertas di piksel ASLI (sebelum kurva mengubah kontras).
+  const quad = detectQuad(src.data, cw, ch);
 
   // 2) putihkan kertas: stretch persentil + kontras ringan
   const hist = histogram(warped.data);
   const { black, white } = whitePoint(hist, warped.data.length / 4);
   applyScanCurve(warped, black, white);
 
-  // 3) turunkan ke MAX_SIDE + encode JPEG kompres
+  // 3) latar di luar kertas dibuang jadi PUTIH PENUH ala CamScanner. Frame dan
+  // rasio tetap sama (nggak ada crop/warp): yang diubah cuma warna piksel luar.
+  if (quad) whiteOutQuad(warped, expandQuad(quad, cw, ch, 0.02));
+
+  // 4) turunkan ke MAX_SIDE + encode JPEG kompres
   const mw = warped.width;
   const mh = warped.height;
   const k2 = Math.min(1, MAX_SIDE / Math.max(mw, mh));

@@ -6,8 +6,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Upload, Cpu, Download } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
+import { Upload, Cpu, Download, ScanLine } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
 import type { CatId } from "@/lib/registry/types";
 import { useI18n } from "@/lib/i18n";
@@ -31,7 +31,14 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
     const en = toolCopyEn(e.id);
     return en ? { ...e, name: en.name, desc: en.desc } : e;
   };
-  const items = entries.map(localize);
+  // Scan dokumen dibutuhkan selevel PDF: taruh paling depan (kartu highlight,
+  // daftar kategori, dan hasil pencarian semuanya ikut urutan ini).
+  const items = useMemo(() => {
+    const list = entries.map(localize);
+    const i = list.findIndex((e) => e.id === "scan-dokumen");
+    if (i > 0) list.unshift(list.splice(i, 1)[0]!);
+    return list;
+  }, [entries, lang]);
   const searchItems: SearchItem[] = items.map((e) => ({
     id: e.id,
     name: e.name,
@@ -59,12 +66,21 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
           <div className="mt-6">
             <HeroDropzone />
           </div>
-          <a
-            href="#alat"
-            className="mt-4 inline-block rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
-          >
-            {t("hero.browse")}
-          </a>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Link
+              href="/scan-dokumen"
+              className="edge-sm hard-sm inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-black text-ink transition-transform hover:-translate-y-0.5"
+            >
+              <ScanLine size={16} aria-hidden />
+              {t("hero.scan")}
+            </Link>
+            <a
+              href="#alat"
+              className="inline-block rounded-full border-2 border-line bg-surface px-4 py-2 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
+            >
+              {t("hero.browse")}
+            </a>
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <StatsChip />
           </div>

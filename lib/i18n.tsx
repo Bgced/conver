@@ -45,6 +45,7 @@ const EN = {
   "hero.p": "Photos to PDF, PDF to Word, HEIC to JPG, Excel to CSV, and plenty more. Everything is processed in your browser, so files are never uploaded to a server.",
   "hero.start": "Start converting",
   "hero.browse": "Browse all tools",
+  "hero.scan": "Scan a document",
   "hero.drop": "Drop files here, or pick from your device",
   "hero.camera": "Camera",
   "hero.gallery": "Gallery",
