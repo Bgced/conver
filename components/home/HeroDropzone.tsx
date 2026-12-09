@@ -104,10 +104,17 @@ export function HeroDropzone() {
     };
   }, [busy]);
 
-  // Hasil muncul di bawah; di HP bisa kegeletar di bawah layar — auto-gulir ke terlihat.
+  // Hasil muncul di bawah; di HP bisa kegeletar di bawah layar — auto-gulir ke
+  // terlihat. scrollIntoView polos nggak tau ada header sticky, jadi panel hasil
+  // nyangkut di bawah header (kepotong). Offset dihitung manual dari tinggi header.
   useEffect(() => {
-    if (results.length > 0) {
-      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (results.length === 0) return;
+    const el = resultRef.current;
+    if (!el) return;
+    const headerH = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    if (top < window.scrollY - 1) {
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
   }, [results]);
 
@@ -252,12 +259,16 @@ export function HeroDropzone() {
 
   return (
     <div>
+      {/* input file jangan `hidden`/display:none: Safari iOS & Samsung Internet
+          sering nolak buka picker dari input yang nggak di-render. 1px +
+          opacity 0 + pointer-events-none = tetap ke-render, layout aman. */}
       <input
         ref={inputRef}
         type="file"
         accept={ACCEPT.join(",")}
         multiple
-        hidden
+        tabIndex={-1}
+        className="pointer-events-none absolute h-px w-px opacity-0"
         onChange={(e) => {
           if (e.target.files) pick(e.target.files);
           e.target.value = "";
@@ -352,7 +363,7 @@ export function HeroDropzone() {
           setDrag(false);
           if (!busy) pick(e.dataTransfer.files);
         }}
-        className={`mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-[3px] border-dashed px-5 py-5 text-center transition-all ${
+        className={`mt-3 flex min-h-[112px] cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-[3px] border-dashed px-5 py-6 text-center transition-all sm:min-h-0 sm:py-5 ${
           busy
             ? "border-line bg-surface/80"
             : drag

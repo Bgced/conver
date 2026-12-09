@@ -46,7 +46,7 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b-2 border-line bg-base-deep">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 sm:flex-nowrap sm:gap-y-1.5 sm:px-6 sm:py-3">
           <Link href="/" onClick={logoTap} className="group order-1 inline-flex min-h-[44px] shrink-0 items-center gap-2.5" title="iLikePDF">
             <span
               aria-hidden
@@ -66,25 +66,25 @@ export function SiteHeader() {
           <nav className="order-3 -mx-1 flex w-full flex-nowrap items-center gap-0.5 overflow-x-auto px-1 text-sm font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-3 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
             <Link
               href="/"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
             >
               {t("nav.home")}
             </Link>
             <Link
               href="/#alat"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
             >
               {t("nav.tools")}
             </Link>
             <Link
               href="/#how"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
             >
               {t("nav.how")}
             </Link>
             <Link
               href="/privacy"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
             >
               {t("nav.privacy")}
             </Link>
@@ -106,8 +106,10 @@ export function SiteHeader() {
           </span>
         </div>
         <QuotaBar />
-        <Ticker />
       </header>
+      {/* Ticker di LUAR header sticky: kalau ikut sticky dia makan ~28px layar
+          terus-terusan, terutama di HP. */}
+      <Ticker />
       {adminOpen && <AdminPanel onClose={() => setAdminOpen(false)} />}
     </>
   );

@@ -442,7 +442,8 @@ function dedupe(list: File[]): File[] {
               type="file"
               accept={tool.accept}
               multiple={tool.multiple}
-              hidden
+              tabIndex={-1}
+              className="pointer-events-none absolute h-px w-px opacity-0"
               onChange={(e) => {
                 if (e.target.files) void addFiles(e.target.files);
                 e.target.value = "";
@@ -468,7 +469,8 @@ function dedupe(list: File[]): File[] {
               accept={tool.accept}
               capture="environment"
               multiple={tool.multiple}
-              hidden
+              tabIndex={-1}
+              className="pointer-events-none absolute h-px w-px opacity-0"
               onChange={(e) => {
                 if (e.target.files) void addFiles(e.target.files);
                 e.target.value = "";

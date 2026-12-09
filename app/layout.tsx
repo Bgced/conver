@@ -28,6 +28,20 @@ export const metadata: Metadata = {
     "Turn photos into PDF, PDF into images or text, merge PDFs, HEIC to JPG, Excel to PDF, and dozens of other conversions. Everything runs in your own browser, nothing is uploaded.",
   applicationName: "iLikePDF",
   alternates: { canonical: "/" },
+  // Ikon = kotak kuningan + monogram "i", sama persis sama logo di header.
+  // Semua dideklarasi eksplisit dari /public biar tag-nya deterministik dan
+  // Google Search Console bisa nemu ukuran >=48px (favicon.ico nyimpen 48x48).
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/site.webmanifest",
   keywords: ["pdf converter", "photo to pdf", "heic to jpg", "excel to pdf", "ocr", "no upload"],
   openGraph: {
     type: "website",

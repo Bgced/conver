@@ -2,3 +2,29 @@
 # https://opennext.js.org/cloudflare/caching#static-assets-caching
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+
+# Ikon brand: umur pendek + revalidate biar ganti logo kebaca cepat
+# (Google/crawler favicon nge-cache lama, jadi jangan immutable).
+/favicon.ico
+  Cache-Control: public,max-age=86400,must-revalidate
+  Content-Type: image/x-icon
+
+/favicon.svg
+  Cache-Control: public,max-age=86400,must-revalidate
+  Content-Type: image/svg+xml
+
+/apple-icon.png
+  Cache-Control: public,max-age=86400,must-revalidate
+  Content-Type: image/png
+
+/icon-192.png
+  Cache-Control: public,max-age=86400,must-revalidate
+  Content-Type: image/png
+
+/icon-512.png
+  Cache-Control: public,max-age=86400,must-revalidate
+  Content-Type: image/png
+
+/site.webmanifest
+  Cache-Control: public,max-age=3600,must-revalidate
+  Content-Type: application/manifest+json
