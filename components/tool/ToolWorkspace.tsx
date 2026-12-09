@@ -73,6 +73,7 @@ export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [results, setResults] = useState<OutFile[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
 
@@ -80,10 +81,13 @@ export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }
   const camRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const urlsRef = useRef<string[]>([]);
+  const previewUrlsRef = useRef<string[]>([]);
 
   const revokeAll = useCallback(() => {
     for (const u of urlsRef.current) URL.revokeObjectURL(u);
+    for (const u of previewUrlsRef.current) URL.revokeObjectURL(u);
     urlsRef.current = [];
+    previewUrlsRef.current = [];
   }, []);
 
   useEffect(() => () => revokeAll(), [revokeAll]);
@@ -232,6 +236,10 @@ function dedupe(list: File[]): File[] {
       if (list.length === 0) throw new Error(t("ws.errNone"));
       setResults(list);
       urlsRef.current = list.map((f) => URL.createObjectURL(f.blob));
+      previewUrlsRef.current = list
+        .filter((f) => f.preview)
+        .map((f) => URL.createObjectURL(f.preview!));
+      setPreviewUrls(previewUrlsRef.current);
       setStatus("done");
       setProgress({ done: list.length, total: list.length });
       if (!isPremium()) consumeQuota(1);
@@ -267,6 +275,7 @@ function dedupe(list: File[]): File[] {
   function reset() {
     revokeAll();
     setResults([]);
+    setPreviewUrls([]);
     setStatus("idle");
     setProgress(null);
     setError(null);
@@ -596,6 +605,28 @@ function dedupe(list: File[]): File[] {
             >
               {t("ws.ready", { n: n(results.length) })}
             </p>
+
+            {/* Preview sebelum download (ala CamScanner): hasil scan tampil dulu,
+                dengan efek garis scan turun dari atas ke bawah. */}
+            {previewUrls.length > 0 && (
+              <div className="mt-3 grid gap-2">
+                {previewUrls.map((u, i) => (
+                  <div
+                    key={`${u}:${i}`}
+                    className="scan-frame relative overflow-hidden rounded-2xl border-2 border-line bg-white"
+                  >
+                    <img
+                      src={u}
+                      alt={t("ws.previewAlt")}
+                      className="block max-h-[62vh] w-full object-contain"
+                    />
+                    <span className="scan-sweep" aria-hidden />
+                  </div>
+                ))}
+                <p className="text-xs font-bold text-muted">{t("ws.preview")}</p>
+              </div>
+            )}
+
             <ul className="mt-3 space-y-2">
               {results.map((r, i) => (
                 <li

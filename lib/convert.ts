@@ -37,6 +37,9 @@ export type ProgressFn = (done: number, total: number) => void;
 export interface OutFile {
   name: string;
   blob: Blob;
+  /** Opsional: gambar preview (JPEG) buat ditampilkan sebelum download,
+   *  dipakai scan dokumen ala CamScanner. */
+  preview?: Blob;
 }
 
 export const fail: (msg: string) => never = (msg) => {

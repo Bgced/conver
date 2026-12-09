@@ -188,7 +188,32 @@ html[data-theme="light"] .mesh .b2 { opacity: 0.05; }
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Focus kebaca di atas latar gelap DAN aksen terang (kuningan terang) */
+  /* Scan effect: garis terang turun dari atas ke bawah di preview hasil scan
+     (ala CamScanner). Dua kali sapuan lalu diam; mati di reduced-motion. */
+  .scan-frame { position: relative; }
+  .scan-sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -24%;
+    height: 24%;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--color-gambar) 45%, transparent) 55%,
+      rgba(255, 255, 255, 0.95) 82%,
+      transparent 100%
+    );
+    animation: scan-sweep 1.4s ease-in-out 2;
+  }
+  @keyframes scan-sweep {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(520%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scan-sweep { animation: none; opacity: 0; }
+  }
   :focus-visible {
     outline: 3px solid #e8d492;
     outline-offset: 2px;

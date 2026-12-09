@@ -11,7 +11,7 @@ import {
   histogram,
   applyScanCurve,
   expandQuad,
-  whiteOutQuad,
+  whiteBorder,
   type Quad,
 } from "@/lib/scan";
 import { loadEntry, allSlugs } from "@/lib/registry";
@@ -155,7 +155,7 @@ describe("putih total di luar kertas (ala CamScanner)", () => {
     expect(out[2]!.x).toBeLessThanOrEqual(99);
   });
 
-  it("whiteOutQuad memutihkan luar quad, isi quad tidak disentuh", () => {
+  it("whiteBorder memutihkan bingkai tepi, bagian tengah tetap", () => {
     const w = 10;
     const h = 10;
     const data = new Uint8ClampedArray(w * h * 4);
@@ -166,13 +166,7 @@ describe("putih total di luar kertas (ala CamScanner)", () => {
       data[i + 3] = 255;
     }
     const img = { data, width: w, height: h } as unknown as ImageData;
-    const q: Quad = [
-      { x: 3, y: 3 },
-      { x: 7, y: 3 },
-      { x: 7, y: 7 },
-      { x: 3, y: 7 },
-    ];
-    whiteOutQuad(img, q);
+    whiteBorder(img, 0.1);
     const px = (x: number, y: number) => data[(y * w + x) * 4];
     expect(px(0, 0)).toBe(255);
     expect(px(9, 9)).toBe(255);

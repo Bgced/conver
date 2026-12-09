@@ -74,7 +74,7 @@ export const TOOLS_EN: Record<string, ToolCopy> = {
   "webp-ke-png": { name: "WebP to PNG", desc: "WebP to lossless PNG, transparency preserved." },
   "xlsx-ke-json": { name: "Excel to JSON", desc: "Each .xlsx sheet becomes a JSON object (sheet name to rows)." },
   "json-ke-xlsx": { name: "JSON to Excel", desc: "An array of JSON objects becomes a real .xlsx workbook, multi-sheet when keyed." },
-  "scan-dokumen": { name: "Scan document", desc: "Photograph a document with camera or gallery: original aspect ratio kept, everything outside the paper removed to pure white, small PDF out." },
+  "scan-dokumen": { name: "Scan document", desc: "Photograph a document with camera or gallery: only the paper is kept, perspective fixed, background removed, preview before download, small PDF out." },
 };
 
 export function toolCopyEn(id: string): ToolCopy | null {
