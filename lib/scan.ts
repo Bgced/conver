@@ -328,11 +328,12 @@ export function whiteboardCurve(img: ImageData): void {
   const lut = new Uint8ClampedArray(256);
   for (let v = 0; v < 256; v++) {
     let x = ((v - black) * 255) / span;
-    x = 128 + (x - 128) * 1.35; // kontras lebih tegas buat tulisan spidol
+    x = 128 + (x - 128) * 1.25; // kontras tegas tapi nggak bikin tepi tulisan kasar
     lut[v] = x < 0 ? 0 : x > 255 ? 255 : x;
   }
-  // Refleksi/glare papan: semua yang hampir putih dipaksa putih penuh.
-  for (let v = 238; v < 256; v++) lut[v] = 255;
+  // Refleksi/glare papan: cuma puncak yang benar-benar putih yang di-clamp,
+  // biar gradasi tepi tulisan tetap halus (nggak burik).
+  for (let v = 246; v < 256; v++) lut[v] = 255;
   for (let i = 0; i < d.length; i += 4) {
     d[i] = lut[d[i]!]!;
     d[i + 1] = lut[d[i + 1]!]!;
@@ -485,13 +486,22 @@ export async function scanFiles(
 
   const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.create();
+  // Halaman PDF = A4 (portrait/landscape ngikut foto), gambar di-fit utuh dengan
+  // margin tipis. Dulu halaman ngikut piksel @150dpi, jadi foto 12MP bikin page
+  // raksasa (~27 inci) yang kebaca "kepotong" & burik di viewer/print.
+  const A4_W = 595.28;
+  const A4_H = 841.89;
   for (const p of pages) {
     const img = await doc.embedJpg(p.bytes);
-    // 72/150 dpi: 2000px -> ~960pt, pas buat cetak A4
-    const wpt = (p.w * 72) / 150;
-    const hpt = (p.h * 72) / 150;
-    const page = doc.addPage([wpt, hpt]);
-    page.drawImage(img, { x: 0, y: 0, width: wpt, height: hpt });
+    const landscape = p.w > p.h;
+    const pw = landscape ? A4_H : A4_W;
+    const ph = landscape ? A4_W : A4_H;
+    const page = doc.addPage([pw, ph]);
+    const margin = 14;
+    const scale = Math.min((pw - 2 * margin) / p.w, (ph - 2 * margin) / p.h);
+    const w = p.w * scale;
+    const h = p.h * scale;
+    page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
   }
   const bytes = await doc.save();
   return {

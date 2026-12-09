@@ -206,7 +206,7 @@ export const PART5: Record<string, SeoText> = {
     h1: "Scan a document",
     body: [
       "No scanner nearby? Use the camera or a gallery photo: this tool detects the paper, turns the table and shadows outside it pure white, and keeps the text sharp. The size and ratio of the file you drop are NOT changed — no crop, so nothing gets cut off. Whiteboard photos work too: the board and glare are flattened to clean white. Before downloading, the result shows up as a preview (page 1, 2, ...) with a scan-line effect.",
-      "Multiple pages are supported, each photo becomes a page. Everything runs in your browser, so a signed contract never leaves your phone.",
+      "Multiple pages are supported, each photo becomes a page. The PDF uses A4 pages (landscape for wide photos) with the full image fitted inside a thin margin, so nothing is cropped when opened or printed. Everything runs in your browser, so a signed contract never leaves your phone.",
     ],
     faq: [
       { q: "What makes a good scan?", a: "Shoot flat, fill the frame with the paper, and use even lighting without shadows." },
