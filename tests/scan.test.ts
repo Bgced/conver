@@ -12,6 +12,7 @@ import {
   applyScanCurve,
   expandQuad,
   whiteBorder,
+  whiteboardCurve,
   type Quad,
 } from "@/lib/scan";
 import { loadEntry, allSlugs } from "@/lib/registry";
@@ -172,6 +173,25 @@ describe("putih total di luar kertas (ala CamScanner)", () => {
     expect(px(9, 9)).toBe(255);
     expect(px(0, 5)).toBe(255);
     expect(px(5, 5)).toBe(100);
+  });
+  it("whiteboardCurve: papan terang jadi putih penuh, tulisan spidol tetap gelap", () => {
+    const w = 4;
+    const h = 2;
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < data.length; i += 4) {
+      const board = i < (w * h * 4) / 2;
+      const v = board ? 212 : 70;
+      data[i] = v;
+      data[i + 1] = v;
+      data[i + 2] = v;
+      data[i + 3] = 255;
+    }
+    const img = { data, width: w, height: h } as unknown as ImageData;
+    whiteboardCurve(img);
+    const px = (x: number, y: number) => data[(y * w + x) * 4];
+    expect(px(0, 0)).toBe(255); // papan -> putih bersih
+    expect(px(3, 0)).toBe(255); // papan
+    expect(px(2, 1)).toBeLessThan(80); // tulisan tetap gelap
   });
 });
 

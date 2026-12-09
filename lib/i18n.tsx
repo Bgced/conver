@@ -140,6 +140,8 @@ const EN = {
   "ws.result": "Result",
   "ws.preview": "Preview before download — this is what the file looks like.",
   "ws.previewAlt": "Scanned page preview",
+  "ws.scanning": "Scanning document...",
+  "ws.page": "Page {n}",
   "ws.files": "{n} files",
   "ws.private": "Runs in your browser. Nothing is uploaded.",
   "ws.textLabel": "Base64 text",

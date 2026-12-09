@@ -289,6 +289,37 @@ export function applyScanCurve(img: ImageData, black: number, white: number): vo
   }
 }
 
+/** Mode papan tulis (whiteboard): papan + tulisan spidol jadi putih bersih seperti
+ *  kertas, refleksi lampu di papan dibuang (highlight di-clamp ke putih). */
+export function whiteboardCurve(img: ImageData): void {
+  const d = img.data;
+  const total = d.length / 4;
+  const hist = histogram(d);
+  const black = percentile(hist, total, 0.03);
+  const white = Math.max(black + 30, percentile(hist, total, 0.9));
+  const span = white - black;
+  const lut = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) {
+    let x = ((v - black) * 255) / span;
+    x = 128 + (x - 128) * 1.35; // kontras lebih tegas buat tulisan spidol
+    lut[v] = x < 0 ? 0 : x > 255 ? 255 : x;
+  }
+  // Refleksi/glare papan: semua yang hampir putih dipaksa putih penuh.
+  for (let v = 238; v < 256; v++) lut[v] = 255;
+  for (let i = 0; i < d.length; i += 4) {
+    d[i] = lut[d[i]!]!;
+    d[i + 1] = lut[d[i + 1]!]!;
+    d[i + 2] = lut[d[i + 2]!]!;
+  }
+}
+
+/** Rata-rata luminance dari histogram (buat nebak foto papan tulis yang terang). */
+export function meanLum(hist: Uint32Array, total: number): number {
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * hist[i]!;
+  return total > 0 ? sum / total : 0;
+}
+
 const MAX_SIDE = 2000; // sisi terpanjang hasil akhir (JPEG kecil tapi tetap tajam)
 const SRC_CAP = 3200; // batas canvas kerja biar foto HP 12MP nggak bikin berat
 
@@ -358,10 +389,16 @@ async function scanOne(file: File): Promise<{ bytes: Uint8Array; w: number; h: n
   const quad = detectQuad(src.data, cw, ch);
   const warped = quad ? warpQuad(src, expandQuad(quad, cw, ch, 0.015)) : src;
 
-  // 2) putihkan kertas: stretch persentil + kontras ringan
+  // 2) putihkan: dokumen pakai kurva scan biasa; papan tulis (foto terang tanpa
+  // quad, mis. board penuh frame) pakai kurva whiteboard yang juga buang glare.
   const hist = histogram(warped.data);
-  const { black, white } = whitePoint(hist, warped.data.length / 4);
-  applyScanCurve(warped, black, white);
+  const bright = meanLum(hist, warped.data.length / 4);
+  if (!quad && bright > 110) {
+    whiteboardCurve(warped);
+  } else {
+    const { black, white } = whitePoint(hist, warped.data.length / 4);
+    applyScanCurve(warped, black, white);
+  }
 
   // 3) sisa meja yang kebawa di pinggir (dari margin deteksi) diputihkan.
   if (quad) whiteBorder(warped, 0.012);
@@ -416,7 +453,7 @@ export async function scanFiles(
       return {
         name: `scan-${stamp}${pages.length > 1 ? `-${i + 1}` : ""}.jpg`,
         blob,
-        preview: blob, // JPG = sekaligus preview sebelum download
+        previews: [blob], // JPG = sekaligus preview sebelum download
       };
     });
   }
@@ -435,7 +472,7 @@ export async function scanFiles(
   return {
     name: `scan-${stamp}.pdf`,
     blob: new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
-    // Preview halaman pertama, tampil sebelum tombol Download (ala CamScanner).
-    preview: new Blob([pages[0]!.bytes as unknown as BlobPart], { type: "image/jpeg" }),
+    // Preview SEMUA halaman (1, 2, ...) tampil sebelum tombol Download.
+    previews: pages.map((p) => new Blob([p.bytes as unknown as BlobPart], { type: "image/jpeg" })),
   };
 }

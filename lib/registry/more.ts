@@ -251,7 +251,7 @@ export const MORE_ENTRIES: Omit<ToolEntry, "seo">[] = [
   {
     id: "scan-dokumen",
     name: "Scan Dokumen",
-    desc: "Foto dokumen via kamera atau galeri: cuma kertasnya yang diambil, perspektif diluruskan, latar dibuang, preview dulu sebelum download, hasil PDF kecil.",
+    desc: "Foto dokumen atau papan tulis: cuma kertas/papannya yang diambil, perspektif diluruskan, latar dan glare dibuang, preview dulu sebelum download.",
     cat: "gambar",
     icon: FileScan,
     accept: ".jpg,.jpeg,.png,.webp,.heic",

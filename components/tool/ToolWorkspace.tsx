@@ -74,6 +74,7 @@ export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [results, setResults] = useState<OutFile[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [smoothPct, setSmoothPct] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
 
@@ -91,6 +92,39 @@ export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }
   }, []);
 
   useEffect(() => () => revokeAll(), [revokeAll]);
+
+  // Angka scanning 1..100 naik halus selama proses (ala CamScanner). Untuk satu
+  // file, progress asli cuma 0 lalu 100, jadi angka visual ini yang bikin hidup.
+  useEffect(() => {
+    if (status !== "running") {
+      setSmoothPct(0);
+      return;
+    }
+    setSmoothPct(1);
+    const id = window.setInterval(() => {
+      setSmoothPct((v) => (v >= 95 ? 95 : v + (v < 70 ? 2 : 1)));
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [status]);
+
+  // Preview foto input selama scanning (scan line jalan di atas fotonya).
+  const [scanPreviewUrl, setScanPreviewUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (status !== "running" || textMode || files.length === 0) {
+      setScanPreviewUrl(null);
+      return;
+    }
+    const f = files[0]!;
+    const isImage =
+      /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif|avif|tiff?)$/i.test(f.name);
+    if (!isImage) {
+      setScanPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(f);
+    setScanPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [status, textMode, files]);
 
   // Handoff dari homepage (foto -> PDF): file langsung nempel di dropzone.
   useEffect(() => {
@@ -217,6 +251,7 @@ function dedupe(list: File[]): File[] {
     setProgress(null);
     setResults([]);
     revokeAll();
+    const startedAt = Date.now();
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -233,12 +268,18 @@ function dedupe(list: File[]): File[] {
         controller.signal
       );
       const list = Array.isArray(out) ? out : [out];
+      // Scan dokumen: kasih waktu minimal ~0.9s biar animasi scanning 1-100%
+      // sempat kelihatan (proses aslinya sering kelar < 0.3s).
+      if (tool.id === "scan-dokumen") {
+        const wait = 900 - (Date.now() - startedAt);
+        if (wait > 0) await new Promise((r) => window.setTimeout(r, wait));
+      }
       if (list.length === 0) throw new Error(t("ws.errNone"));
       setResults(list);
       urlsRef.current = list.map((f) => URL.createObjectURL(f.blob));
-      previewUrlsRef.current = list
-        .filter((f) => f.preview)
-        .map((f) => URL.createObjectURL(f.preview!));
+      previewUrlsRef.current = list.flatMap((f) =>
+        (f.previews ?? []).map((b) => URL.createObjectURL(b))
+      );
       setPreviewUrls(previewUrlsRef.current);
       setStatus("done");
       setProgress({ done: list.length, total: list.length });
@@ -566,6 +607,26 @@ function dedupe(list: File[]): File[] {
       <div className="relative rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-extrabold text-text">{t("ws.result")}</h2>
 
+        {/* Animasi scanning ala CamScanner: foto input + garis scan turun, angka 1-100. */}
+        {status === "running" && (
+          <div className="scan-frame relative mt-4 overflow-hidden rounded-2xl border-2 border-line bg-base-deep">
+            {scanPreviewUrl ? (
+              <img
+                src={scanPreviewUrl}
+                alt=""
+                className="block max-h-[46vh] w-full object-contain opacity-95"
+              />
+            ) : (
+              <div className="h-56 w-full" />
+            )}
+            <span className="scan-sweep is-live" aria-hidden />
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-ink/75 px-3 py-2 text-xs font-black text-text">
+              <span>{t("ws.scanning")}</span>
+              <span className="font-mono text-brand">{Math.max(smoothPct, pct ?? 0)}%</span>
+            </div>
+          </div>
+        )}
+
         {burst > 0 && (
           <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
             {Array.from({ length: 16 }).map((_, i) => {
@@ -609,7 +670,7 @@ function dedupe(list: File[]): File[] {
             {/* Preview sebelum download (ala CamScanner): hasil scan tampil dulu,
                 dengan efek garis scan turun dari atas ke bawah. */}
             {previewUrls.length > 0 && (
-              <div className="mt-3 grid gap-2">
+              <div className={`mt-3 grid gap-2 ${previewUrls.length > 1 ? "sm:grid-cols-2" : ""}`}>
                 {previewUrls.map((u, i) => (
                   <div
                     key={`${u}:${i}`}
@@ -621,6 +682,11 @@ function dedupe(list: File[]): File[] {
                       className="block max-h-[62vh] w-full object-contain"
                     />
                     <span className="scan-sweep" aria-hidden />
+                    {previewUrls.length > 1 && (
+                      <span className="absolute left-2 top-2 rounded-full bg-ink/70 px-2 py-0.5 text-[0.65rem] font-black text-text">
+                        {t("ws.page", { n: i + 1 })}
+                      </span>
+                    )}
                   </div>
                 ))}
                 <p className="text-xs font-bold text-muted">{t("ws.preview")}</p>

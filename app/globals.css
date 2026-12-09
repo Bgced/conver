@@ -211,6 +211,7 @@ html[data-theme="light"] .mesh .b2 { opacity: 0.05; }
     0% { transform: translateY(0); }
     100% { transform: translateY(520%); }
   }
+  .scan-sweep.is-live { animation-iteration-count: infinite; }
   @media (prefers-reduced-motion: reduce) {
     .scan-sweep { animation: none; opacity: 0; }
   }

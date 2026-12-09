@@ -31,13 +31,16 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
     const en = toolCopyEn(e.id);
     return en ? { ...e, name: en.name, desc: en.desc } : e;
   };
-  // Scan dokumen dibutuhkan selevel PDF: taruh paling depan (kartu highlight,
-  // daftar kategori, dan hasil pencarian semuanya ikut urutan ini).
+  // Scan dokumen & All to PDF dibutuhkan selevel (dan lebih sering) daripada
+  // tool lain: dua ini paling depan. Slot "Merge PDF" di kartu highlight diganti
+  // "All to PDF" (semua-ke-pdf), tapi tool Merge PDF tetap ada di daftar kategori.
   const items = useMemo(() => {
     const list = entries.map(localize);
-    const i = list.findIndex((e) => e.id === "scan-dokumen");
-    if (i > 0) list.unshift(list.splice(i, 1)[0]!);
-    return list;
+    const priority = ["scan-dokumen", "semua-ke-pdf"];
+    const front = priority
+      .map((id) => list.find((e) => e.id === id))
+      .filter((e): e is HomeEntry => Boolean(e));
+    return [...front, ...list.filter((e) => !priority.includes(e.id))];
   }, [entries, lang]);
   const searchItems: SearchItem[] = items.map((e) => ({
     id: e.id,

@@ -205,7 +205,7 @@ export const PART5: Record<string, SeoText> = {
       "Photograph a document: only the paper is kept, perspective fixed, background removed, preview before download. Free, no upload, on your device.",
     h1: "Scan a document",
     body: [
-      "No scanner nearby? Use the camera or a gallery photo: this tool detects the paper, straightens the perspective, and drops the table and shadows around it, so only the page remains at its own aspect ratio. Before downloading, the result shows up as a preview with a scan-line effect so you can check that every line is readable.",
+      "No scanner nearby? Use the camera or a gallery photo: this tool detects the paper, straightens the perspective, and drops the table and shadows around it, so only the page remains at its own aspect ratio. Whiteboard photos work too: the board and light glare are flattened to clean white while marker text stays sharp. Before downloading, the result shows up as a preview (page 1, 2, ...) with a scan-line effect.",
       "Multiple pages are supported, each photo becomes a page. Everything runs in your browser, so a signed contract never leaves your phone.",
     ],
     faq: [
