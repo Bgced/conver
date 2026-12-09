@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Upload, Cpu, Download } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
 import type { CatId } from "@/lib/registry/types";
 import { useI18n } from "@/lib/i18n";
@@ -105,6 +106,39 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
           <strong className="text-text">iLikePDF</strong> {t("home.intro1")}
         </p>
         <p className="mt-3 leading-relaxed text-muted">{t("home.intro2")}</p>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section id="how" className="mt-12 scroll-mt-24 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            aria-hidden
+            className="edge-sm hard-sm grid h-10 w-10 -rotate-6 place-items-center rounded-xl bg-brand text-ink"
+          >
+            <Cpu size={20} aria-hidden />
+          </span>
+          <h2 className="text-xl font-extrabold text-text">{t("how.title")}</h2>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              { icon: Upload, title: "how.step1t", desc: "how.step1d" },
+              { icon: Cpu, title: "how.step2t", desc: "how.step2d" },
+              { icon: Download, title: "how.step3t", desc: "how.step3d" },
+            ] as const
+          ).map((s) => (
+            <div key={s.title} className="rounded-2xl border-2 border-line bg-surface-hi p-4">
+              <span
+                aria-hidden
+                className="edge-sm grid h-9 w-9 place-items-center rounded-lg bg-brand text-ink"
+              >
+                <s.icon size={17} aria-hidden />
+              </span>
+              <p className="mt-2.5 text-sm font-extrabold text-text">{t(s.title)}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{t(s.desc)}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* KATEGORI */}

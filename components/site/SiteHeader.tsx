@@ -75,6 +75,12 @@ export function SiteHeader() {
               {t("nav.tools")}
             </Link>
             <Link
+              href="/#how"
+              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
+            >
+              {t("nav.how")}
+            </Link>
+            <Link
               href="/privacy"
               className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1.5 text-muted transition-colors hover:border-line hover:text-text"
             >

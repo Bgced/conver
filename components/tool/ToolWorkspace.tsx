@@ -175,9 +175,19 @@ function dedupe(list: File[]): File[] {
     if (freshBatch) reset();
     setError(null);
     setFiles(pool);
+
+    // AUTO-RUN: file valid masuk -> konversi langsung jalan, tombol CTA tinggal
+    // buat ulang/ganti opsi. Dilewati kalau tool butuh isian wajib (password)
+    // atau butuh lebih banyak file dari yang sudah ada.
+    const needsInput = (tool.opts ?? []).some(
+      (o) => o.type === "password" && (optValues[o.key] ?? "") === ""
+    );
+    if (!textMode && !needsInput && pool.length >= (tool.min ?? 1)) {
+      void convert(pool);
+    }
   }
 
-  async function convert() {
+  async function convert(input: File[] = files) {
     if (status === "running") return; // anti double-run
     if (textMode) {
       if (!text.trim()) {
@@ -186,8 +196,8 @@ function dedupe(list: File[]): File[] {
       }
     } else {
       const min = tool.min ?? 1;
-      if (files.length < min) {
-        setError(files.length === 0 ? t("ws.errNoFiles") : t("ws.errMin", { n: min }));
+      if (input.length < min) {
+        setError(input.length === 0 ? t("ws.errNoFiles") : t("ws.errMin", { n: min }));
         return;
       }
     }
@@ -210,7 +220,7 @@ function dedupe(list: File[]): File[] {
     try {
       const inputFiles = textMode
         ? [new File([text.trim()], "tempelan-base64.txt", { type: "text/plain" })]
-        : files;
+        : input;
       const out = await runTool(
         tool.id,
         inputFiles,
