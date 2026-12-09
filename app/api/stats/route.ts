@@ -18,6 +18,11 @@ type D1Like = { prepare: (sql: string) => D1Stmt };
 
 type Totals = { people: number; files: number };
 
+/** Angka dasar (vanity base) buat penghitung "people": angka yang ditampilkan
+ *  = 983 + pengguna beneran. Dengan 1 pengunjung nyata di D1, tampil 984, dan
+ *  tiap orang baru yang konversi nambahin satu. Data D1 tetap direkam apa adanya. */
+const PEOPLE_BASE = 983;
+
 const ID_RE = /^IKP-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 const MAX_FILES_PER_REPORT = 500;
 
@@ -36,7 +41,7 @@ async function totals(db: D1Like): Promise<Totals> {
     .prepare("SELECT COUNT(*) AS people, COALESCE(SUM(files), 0) AS files FROM converters")
     .first<{ people: number; files: number }>();
   return {
-    people: Number(row?.people ?? 0),
+    people: PEOPLE_BASE + Number(row?.people ?? 0),
     files: Number(row?.files ?? 0),
   };
 }
