@@ -52,8 +52,8 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
   return (
     <main className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6">
       {/* HERO */}
-      <section className="grid items-center gap-8 lg:grid-cols-2">
-        <div>
+      <section className="grid min-w-0 items-center gap-8 lg:grid-cols-2">
+        <div className="min-w-0">
           <div className="flex flex-wrap gap-2">
             <Sticker tone="#22b8d6">{t("hero.sticker1")}</Sticker>
             <Sticker tone="#a3d61e">{t("hero.sticker2")}</Sticker>
@@ -89,7 +89,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
           </div>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
           <SearchBox items={searchItems} />
           <div className="grid grid-cols-2 gap-3">
             {items.slice(0, 4).map((e) => {

@@ -260,7 +260,7 @@ export function HeroDropzone() {
     quotaLeft !== null && quotaLeft !== Number.POSITIVE_INFINITY && quotaLeft <= 0;
 
   return (
-    <div>
+    <div className="min-w-0">
       {/* input file jangan `hidden`/display:none: Safari iOS & Samsung Internet
           sering nolak buka picker dari input yang nggak di-render. 1px +
           opacity 0 + pointer-events-none = tetap ke-render, layout aman. */}
@@ -419,7 +419,7 @@ export function HeroDropzone() {
 
       {/* Hasil */}
       {results.length > 0 && !busy && (
-        <div ref={resultRef} className="mt-4 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
+        <div ref={resultRef} className="mt-4 min-w-0 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
           {results.length === 1 ? (
             <p className="text-sm font-bold text-text">
               {target === "pdf"
@@ -453,11 +453,11 @@ export function HeroDropzone() {
           </div>
           {/* Tiap hasil punya tombol Download sendiri — no more "cuma nama file
               sebagai link kecil", dan file ke-6+ tetap bisa diunduh satu-satu. */}
-          <ul className="mt-2 grid max-h-56 gap-1.5 overflow-y-auto pr-1">
+          <ul className="mt-2 grid min-w-0 max-h-56 gap-1.5 overflow-y-auto pr-1">
             {results.map((r, i) => (
               <li
                 key={`${r.name}:${i}`}
-                className="flex items-center gap-2 rounded-xl border-2 border-line bg-base px-2.5 py-2"
+                className="flex min-w-0 items-center gap-2 rounded-xl border-2 border-line bg-base px-2.5 py-2"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-text">{r.name}</span>

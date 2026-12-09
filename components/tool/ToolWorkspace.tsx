@@ -379,9 +379,9 @@ function dedupe(list: File[]): File[] {
   );
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <section className="grid min-w-0 gap-6 lg:grid-cols-[1.4fr_1fr]">
       {/* Kolom kiri: input */}
-      <div className="rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
+      <div className="min-w-0 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span
             aria-hidden
@@ -621,7 +621,7 @@ function dedupe(list: File[]): File[] {
       </div>
 
       {/* Kolom kanan: hasil */}
-      <div ref={resultRef} className="relative scroll-mt-40 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
+      <div ref={resultRef} className="relative min-w-0 scroll-mt-40 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-extrabold text-text">{t("ws.result")}</h2>
 
         {/* Animasi scanning ala CamScanner: foto input + garis scan turun, angka 1-100. */}
@@ -714,7 +714,7 @@ function dedupe(list: File[]): File[] {
               {results.map((r, i) => (
                 <li
                   key={`${r.name}:${i}`}
-                  className="flex items-center gap-3 rounded-xl border-2 border-line bg-surface-hi px-3 py-2"
+                  className="flex min-w-0 items-center gap-3 rounded-xl border-2 border-line bg-surface-hi px-3 py-2"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold text-text">{r.name}</span>

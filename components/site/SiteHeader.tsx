@@ -63,28 +63,28 @@ export function SiteHeader() {
 
           {/* HP: nav turun ke baris sendiri (satu baris, bisa digeser) biar header
               nggak jadi 5 baris dan makan seperempat layar; desktop tetap sebaris. */}
-          <nav className="order-3 -mx-1 flex w-full flex-nowrap items-center gap-0.5 overflow-x-auto px-1 text-sm font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-3 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
+          <nav className="order-3 -mx-1 flex w-full flex-nowrap items-center gap-0.5 overflow-x-auto px-1 text-[0.8rem] font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-3 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:text-sm">
             <Link
               href="/"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
+              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
             >
               {t("nav.home")}
             </Link>
             <Link
               href="/#alat"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
+              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
             >
               {t("nav.tools")}
             </Link>
             <Link
               href="/#how"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
+              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
             >
               {t("nav.how")}
             </Link>
             <Link
               href="/privacy"
-              className="shrink-0 rounded-full border-2 border-transparent px-2.5 py-1 text-muted transition-colors hover:border-line hover:text-text sm:py-1.5"
+              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
             >
               {t("nav.privacy")}
             </Link>
