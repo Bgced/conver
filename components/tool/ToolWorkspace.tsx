@@ -278,7 +278,9 @@ function dedupe(list: File[]): File[] {
       const a = document.createElement("a");
       a.href = url;
       a.download = `${tool.id}-hasil.zip`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 3000);
     } catch {
       setError(t("ws.errZip"));

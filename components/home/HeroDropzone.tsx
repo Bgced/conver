@@ -12,7 +12,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, ArrowRight, X, Package, TriangleAlert } from "lucide-react";
+import { Camera, Loader2, ArrowRight, X, Package, TriangleAlert, Download } from "lucide-react";
 import { consumeQuota, getQuota, isPremium, recordFiles } from "@/lib/quota";
 import { reportConversion } from "@/lib/stats";
 import { useI18n } from "@/lib/i18n";
@@ -415,38 +415,16 @@ export function HeroDropzone() {
               {t("hero.filesReady", { n: n(results.length) })}
             </p>
           )}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-            {results.length === 1 ? (
-              <a
-                href={results[0]!.url}
-                download={results[0]!.name}
-                className="rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {results.length > 1 && (
+              <button
+                type="button"
+                onClick={downloadZip}
+                className="flex items-center gap-1.5 rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
               >
-                {t("ws.download")}
-              </a>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={downloadZip}
-                  className="flex items-center gap-1.5 rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
-                >
-                  <Package size={14} aria-hidden />
-                  {t("hero.zip")}
-                </button>
-                <ul className="grid max-w-full gap-0.5">
-                  {results.slice(0, 5).map((r) => (
-                    <li key={r.name} className="truncate text-xs font-semibold text-muted">
-                      <a href={r.url} download={r.name} className="underline underline-offset-2 hover:text-text">
-                        {r.name}
-                      </a>
-                    </li>
-                  ))}
-                  {results.length > 5 && (
-                    <li className="text-xs font-semibold text-muted">+{n(results.length - 5)}</li>
-                  )}
-                </ul>
-              </>
+                <Package size={14} aria-hidden />
+                {t("hero.zip")}
+              </button>
             )}
             <button
               type="button"
@@ -457,6 +435,33 @@ export function HeroDropzone() {
               {t("ws.reset")}
             </button>
           </div>
+          {/* Tiap hasil punya tombol Download sendiri — no more "cuma nama file
+              sebagai link kecil", dan file ke-6+ tetap bisa diunduh satu-satu. */}
+          <ul className="mt-2 grid max-h-56 gap-1.5 overflow-y-auto pr-1">
+            {results.map((r, i) => (
+              <li
+                key={`${r.name}:${i}`}
+                className="flex items-center gap-2 rounded-xl border-2 border-line bg-base px-2.5 py-2"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-text">{r.name}</span>
+                  <span className="block text-[0.7rem] font-semibold text-muted">
+                    {r.blob.size >= 1024 * 1024
+                      ? `${(r.blob.size / (1024 * 1024)).toFixed(1)} MB`
+                      : `${Math.max(1, Math.round(r.blob.size / 1024))} KB`}
+                  </span>
+                </span>
+                <a
+                  href={r.url}
+                  download={r.name}
+                  className="flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-ink bg-brand px-3 py-1.5 text-xs font-black text-ink transition-all hover:-translate-y-0.5"
+                >
+                  <Download size={13} aria-hidden />
+                  {t("ws.download")}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
