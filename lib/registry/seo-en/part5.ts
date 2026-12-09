@@ -202,10 +202,10 @@ export const PART5: Record<string, SeoText> = {
   "scan-dokumen": {
     title: "Scan a Document with Your Camera",
     description:
-      "Photograph a document: only the paper is kept, perspective fixed, background removed, preview before download. Free, no upload, on your device.",
+      "Photograph a document: original size and ratio kept, background outside the paper turned white, preview before download. Free, no upload, on your device.",
     h1: "Scan a document",
     body: [
-      "No scanner nearby? Use the camera or a gallery photo: this tool detects the paper, straightens the perspective, and drops the table and shadows around it, so only the page remains at its own aspect ratio. Whiteboard photos work too: the board and light glare are flattened to clean white while marker text stays sharp. Before downloading, the result shows up as a preview (page 1, 2, ...) with a scan-line effect.",
+      "No scanner nearby? Use the camera or a gallery photo: this tool detects the paper, turns the table and shadows outside it pure white, and keeps the text sharp. The size and ratio of the file you drop are NOT changed — no crop, so nothing gets cut off. Whiteboard photos work too: the board and glare are flattened to clean white. Before downloading, the result shows up as a preview (page 1, 2, ...) with a scan-line effect.",
       "Multiple pages are supported, each photo becomes a page. Everything runs in your browser, so a signed contract never leaves your phone.",
     ],
     faq: [

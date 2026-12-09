@@ -1,9 +1,9 @@
 // language: TypeScript, file: lib/scan.ts, runtime: browser (canvas), fungsi murni di-export buat tes.
-// Scanner dokumen ala CamScanner, 100% client-side: deteksi kertas -> warp ke
-// quad-nya (yang diambil cuma kertasnya, perspektif diluruskan) -> latar
-// diputihkan (percentile stretch) -> JPEG kompres -> PDF multi-halaman atau JPG.
-// Raspberry: rasio hasil = rasio kertas itu sendiri (nggak ketarik/gepeng).
-// Preview halaman pertama ikut dikirim (blob JPEG) buat tampil sebelum download.
+// Scanner dokumen ala CamScanner, 100% client-side: deteksi kertas -> latar di
+// luar kertas diputihkan (meja/bayangan hilang) -> kurva putih (whiteboard pakai
+// kurva khusus + buang glare) -> JPEG kompres -> PDF multi-halaman atau JPG.
+// UKURAN & RASIO FILE YANG DIDROP TIDAK DIUBAH: nggak ada crop/warp, frame asli.
+// Preview per halaman ikut dikirim (blob JPEG) buat tampil sebelum download.
 
 import type { OutFile, ProgressFn } from "./convert";
 
@@ -210,18 +210,45 @@ export function expandQuad(q: Quad, w: number, h: number, ratio = 0.02): Quad {
   })) as Quad;
 }
 
-/** Putihkan bingkai tepi hasil warp (default ~1.2%) biar sisa meja yang kebawa
- *  di pinggir kertas hilang, tanpa mengubah ukuran/rasio frame. */
-export function whiteBorder(img: ImageData, ratio = 0.012): void {
+/** Putihkan semua piksel DI LUAR quad kertas (scanline fill), ala CamScanner:
+ *  meja/latar hilang jadi putih, tapi UKURAN & RASIO FILE YANG DIDROP TIDAK
+ *  BERUBAH — nggak ada crop/warp. */
+export function whiteOutQuad(img: ImageData, q: Quad): void {
   const w = img.width;
   const h = img.height;
   const d = img.data;
-  const mx = Math.max(1, Math.round(w * ratio));
-  const my = Math.max(1, Math.round(h * ratio));
+  const edges: [Pt, Pt][] = [
+    [q[0], q[1]],
+    [q[1], q[2]],
+    [q[2], q[3]],
+    [q[3], q[0]],
+  ];
   for (let y = 0; y < h; y++) {
-    const edgeY = y < my || y >= h - my;
+    const yc = y + 0.5;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    for (const [a, b] of edges) {
+      if ((a.y <= yc && b.y > yc) || (b.y <= yc && a.y > yc)) {
+        const t = (yc - a.y) / (b.y - a.y);
+        const x = a.x + t * (b.x - a.x);
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+      }
+    }
+    if (minX === Infinity) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        d[i] = 255;
+        d[i + 1] = 255;
+        d[i + 2] = 255;
+        d[i + 3] = 255;
+      }
+      continue;
+    }
+    const x0 = Math.max(0, Math.floor(minX));
+    const x1 = Math.min(w, Math.ceil(maxX));
     for (let x = 0; x < w; x++) {
-      if (!edgeY && x >= mx && x < w - mx) continue;
+      if (x >= x0 && x < x1) continue;
       const i = (y * w + x) * 4;
       d[i] = 255;
       d[i + 1] = 255;
@@ -320,8 +347,8 @@ export function meanLum(hist: Uint32Array, total: number): number {
   return total > 0 ? sum / total : 0;
 }
 
-const MAX_SIDE = 2000; // sisi terpanjang hasil akhir (JPEG kecil tapi tetap tajam)
-const SRC_CAP = 3200; // batas canvas kerja biar foto HP 12MP nggak bikin berat
+const MAX_SIDE = 4096; // batas aman memori; di bawah ini dimensi file TIDAK diubah sama sekali
+const SRC_CAP = 4096; // batas canvas kerja buat foto super besar (48MP+), tetap proporsional
 
 async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
   try {
@@ -382,12 +409,10 @@ async function scanOne(file: File): Promise<{ bytes: Uint8Array; w: number; h: n
   if (!ctx) throw new Error("Canvas browser kamu nggak dukung (coba browser lain).");
   const src = ctx.getImageData(0, 0, cw, ch);
 
-  // 1) CamScanner: ambil KERTASNYA saja. Deteksi kertas di piksel asli, lalu
-  // warp ke quad-nya (perspektif diluruskan). Rasio hasil = rasio kertas itu
-  // sendiri, jadi nggak ada gambar yang ketarik/gepeng. Kalau deteksi ragu,
-  // pakai frame asli biar nggak ada tulisan yang hilang.
+  // 1) UKURAN FILE TIDAK DIUBAH: frame asli dipakai apa adanya (nggak ada crop
+  // atau warp). Kertas cuma dideteksi buat tahu area mana yang bukan kertas.
   const quad = detectQuad(src.data, cw, ch);
-  const warped = quad ? warpQuad(src, expandQuad(quad, cw, ch, 0.015)) : src;
+  const warped = src;
 
   // 2) putihkan: dokumen pakai kurva scan biasa; papan tulis (foto terang tanpa
   // quad, mis. board penuh frame) pakai kurva whiteboard yang juga buang glare.
@@ -400,8 +425,8 @@ async function scanOne(file: File): Promise<{ bytes: Uint8Array; w: number; h: n
     applyScanCurve(warped, black, white);
   }
 
-  // 3) sisa meja yang kebawa di pinggir (dari margin deteksi) diputihkan.
-  if (quad) whiteBorder(warped, 0.012);
+  // 3) semua di luar kertas (meja/bayangan) jadi putih penuh; ukuran & rasio tetap.
+  if (quad) whiteOutQuad(warped, expandQuad(quad, cw, ch, 0.015));
 
   // 4) turunkan ke MAX_SIDE + encode JPEG kompres
   const mw = warped.width;

@@ -994,12 +994,12 @@ export const SEO: Record<string, SeoText> = {
 
   "scan-dokumen": {
     title: "Scan Dokumen - Foto Jadi PDF Putih ala Scanner",
-    description: "Scan dokumen dari kamera atau galeri: cuma kertasnya yang diambil, perspektif diluruskan, latar dibuang, preview dulu sebelum download. Gratis tanpa upload.",
+    description: "Scan dokumen dari kamera atau galeri: ukuran & rasio foto tetap (nggak dipotong), latar luar kertas diputihkan, preview dulu sebelum download. Gratis tanpa upload.",
     h1: "Scan Dokumen",
     body: [
-      "Foto kertas dokumen sering keliatan kusam, miring, dan latarnya gelap. Tool ini memprosesnya kayak CamScanner: kertasnya dideteksi, di-warp biar perspektifnya lurus, dan semua meja/bayangan di luar kertas dibuang — yang tersisa cuma kertasnya, dengan rasio kertas itu sendiri (nggak ketarik atau gepeng). Foto papan tulis juga bisa: papan dan glare lampu diratakan jadi putih bersih, tulisan spidol tetap tegas. Sebelum download, hasilnya tampil dulu sebagai preview (halaman 1, 2, ...) dengan efek garis scan.",
+      "Foto kertas dokumen sering keliatan kusam dan latarnya gelap. Tool ini memprosesnya kayak CamScanner: kertasnya dideteksi, latar di luar kertas (meja, bayangan) diputihkan total, dan tulisan tetap tegas. Ukuran dan rasio file yang kamu drop TIDAK diubah — nggak ada crop, jadi nggak ada tulisan yang kepotong. Foto papan tulis juga bisa: papan dan glare lampu diratakan jadi putih bersih. Sebelum download, hasilnya tampil dulu sebagai preview (halaman 1, 2, ...) dengan efek garis scan.",
       "Dua cara masukin foto: langsung lewat kamera HP (tombol \"Ambil foto langsung dari kamera\") atau pilih dari galeri, boleh banyak sekaligus buat dokumen multi-halaman. Foto HEIC dari iPhone juga otomatis kebuka. Semua prosesnya jalan di browser kamu, foto nggak pernah diunggah ke server mana pun.",
-      "Hasilnya sengaja dikompres biar file-nya kecil: sisi maksimal 2000 piksel dengan kualitas JPEG yang bisa diatur (default 60), jadi satu halaman scan biasanya cuma ratusan kilobyte. Keluar sebagai PDF multi-halaman, atau JPG per foto kalau kamu pilih format JPG.",
+      "Ukuran dan rasio file tidak diubah — foto 12 MP tetap 12 MP, cuma warna latarnya yang diputihkan. Untuk foto super besar di atas 4096 piksel, gambar diperkecil proporsional biar browser nggak kehabisan memori. Keluar sebagai PDF multi-halaman, atau JPG per foto kalau kamu pilih format JPG.",
     ],
     faq: [
       { q: "Foto saya diunggah ke server?", a: "Tidak. Pemutihan latar dan kompresi semuanya berjalan di browser kamu." },
