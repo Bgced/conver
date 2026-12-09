@@ -4,11 +4,15 @@
 // tombol "Start converting" ditekan. Validasi ekstensi/ukuran/jumlah, kuota
 // dipotong saat start, hasilnya dikasih tombol unduh (per file atau ZIP semua),
 // tanpa auto-download.
+//
+// Kekalahan konversi TIDAK BOLEH diam-diam: pesan error dari pipeline gambar
+// (bahasa Indonesia dari lib/image) diterjemahin ke Inggris dan ditampilkan
+// besar di bawah dropzone, di slot yang sama dengan hasil.
 
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, ArrowRight, X, Package } from "lucide-react";
+import { Camera, Loader2, ArrowRight, X, Package, TriangleAlert } from "lucide-react";
 import { consumeQuota, getQuota, isPremium, recordFiles } from "@/lib/quota";
 import { reportConversion } from "@/lib/stats";
 import { useI18n } from "@/lib/i18n";
@@ -31,6 +35,32 @@ type Target = (typeof TARGETS)[number]["id"];
 /** Hasil konversi: blob ikut disimpan biar bisa dibungkus jadi ZIP. */
 type Result = { url: string; name: string; blob: Blob };
 
+/** Pesan error dari lib/image datang dalam bahasa Indonesia. Kamus ini
+ *  nerjemahin frasa yang dikenal ke Inggris biar konsisten sama UI. */
+const ERR_EN: [RegExp, string][] = [
+  [/File-nya kosong, coba upload ulang ya\./g, "The file is empty, try uploading it again."],
+  [/bukan gambar yang valid\. Coba lagi ya\./g, "is not a valid image. Try again."],
+  [/Formatnya bukan gambar yang bisa dibuka browser\./g, "The browser cannot decode this format."],
+  [/Isi HEIC-nya rusak atau bukan foto HEIC beneran\./g, "The HEIC file is damaged or not a real HEIC photo."],
+  [/Library HEIC gagal dimuat, coba refresh halaman ya\./g, "The HEIC library failed to load — refresh the page and try again."],
+  [/Format TIFF-nya rusak atau kompresinya belum didukung\./g, "The TIFF file is damaged or its compression is not supported."],
+  [/AVIF-nya gagal dibaca\. Coba file lain ya\./g, "The AVIF file could not be read. Try another file."],
+  [/Isi ICO-nya bukan PNG, browser belum bisa buka ikon ini\./g, "The ICO file is not PNG-based and this browser cannot open it."],
+  [/SVG-nya rusak atau nggak punya ukuran \(width\/height\) yang jelas\./g, "The SVG file is broken or has no clear width/height."],
+  [/Rotasi EXIF-nya gagal diterapkan\./g, "The EXIF rotation could not be applied."],
+  [/SVG-nya gagal di-render \(format rusak\?\)\./g, "The SVG file could not be rendered."],
+  [/gagal diproses\./g, "failed to convert."],
+  [/Yah, gagal\. /g, ""],
+  [/Dibatalin deh\. Hasil yang udah jadi gak disimpen\./g, "Cancelled. Finished results were not saved."],
+];
+
+/** Terjemahin pesan error pipeline ke Inggris; frasa yang nggak dikenal dibiarkan. */
+function translateError(msg: string): string {
+  let out = msg;
+  for (const [re, en] of ERR_EN) out = out.replace(re, en);
+  return out.trim();
+}
+
 export function HeroDropzone() {
   const { t, n } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,6 +82,27 @@ export function HeroDropzone() {
     window.addEventListener("conver:quota", sync);
     return () => window.removeEventListener("conver:quota", sync);
   }, []);
+
+  // Drop di MANA PUN di halaman harus masuk ke hero — bukan cuma di kotak
+  // dropzone-nya. Tanpa ini, drop yang meleset bikin browser membuka filenya
+  // (navigate) dan seluruh state hilang.
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  useEffect(() => {
+    const prevent = (e: DragEvent) => e.preventDefault();
+    const onDrop = (e: DragEvent) => {
+      if (e.defaultPrevented) return; // sudah ditangani dropzone sendiri
+      e.preventDefault();
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0 && !busy) pickRef.current(files);
+    };
+    window.addEventListener("dragover", prevent);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragover", prevent);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [busy]);
 
   // Hasil muncul di bawah; di HP bisa kegeletar di bawah layar — auto-gulir ke terlihat.
   useEffect(() => {
@@ -145,7 +196,8 @@ export function HeroDropzone() {
         void reportConversion(outs.length);
       }
     } catch (e) {
-      setErr(e instanceof Error && e.message ? e.message : t("hero.errFail"));
+      const raw = e instanceof Error && e.message ? e.message : t("hero.errFail");
+      setErr(translateError(raw));
     } finally {
       setBusy(false);
       setProg(null);
@@ -409,9 +461,13 @@ export function HeroDropzone() {
       )}
 
       {err && (
-        <p className="mt-3 rounded-xl border-2 border-danger bg-danger/10 px-3 py-2 text-sm font-bold text-text">
-          {err}
-        </p>
+        <div
+          role="alert"
+          className="mt-3 flex items-start gap-2.5 rounded-2xl border-2 border-danger bg-danger/10 px-4 py-3"
+        >
+          <TriangleAlert size={18} aria-hidden className="mt-0.5 shrink-0 text-danger" />
+          <p className="text-sm font-bold leading-relaxed text-text">{err}</p>
+        </div>
       )}
     </div>
   );
