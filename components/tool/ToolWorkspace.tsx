@@ -80,6 +80,7 @@ export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }
 
   const inputRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const urlsRef = useRef<string[]>([]);
   const previewUrlsRef = useRef<string[]>([]);
@@ -131,6 +132,20 @@ export function ToolWorkspace({ tool, h1En }: { tool: ToolProps; h1En?: string }
     const pending = takePending(tool.id);
     if (pending && pending.length) setFiles((prev) => dedupe([...prev, ...pending]));
   }, [tool.id]);
+
+  // HP: hasil (dan animasi scanning) ada di kolom kanan yang di layout mobile
+  // jatuh di BAWAH dropzone — sering kepotong di tepi bawah layar / ketutup
+  // header sticky. Gulir sendiri dengan offset tinggi header yang sebenarnya.
+  useEffect(() => {
+    if (status !== "running" && status !== "done") return;
+    const el = resultRef.current;
+    if (!el) return;
+    const headerH = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    if (top > window.scrollY) {
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }, [status, results.length]);
 
 function dedupe(list: File[]): File[] {
     const seen = new Set<string>();
@@ -606,7 +621,7 @@ function dedupe(list: File[]): File[] {
       </div>
 
       {/* Kolom kanan: hasil */}
-      <div className="relative rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
+      <div ref={resultRef} className="relative scroll-mt-40 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-extrabold text-text">{t("ws.result")}</h2>
 
         {/* Animasi scanning ala CamScanner: foto input + garis scan turun, angka 1-100. */}

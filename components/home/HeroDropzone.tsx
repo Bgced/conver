@@ -113,7 +113,9 @@ export function HeroDropzone() {
     if (!el) return;
     const headerH = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
     const top = el.getBoundingClientRect().top + window.scrollY - headerH - 12;
-    if (top < window.scrollY - 1) {
+    // Selalu ratakan panel hasil tepat di bawah header sticky, bukan cuma waktu
+    // dia di atas: di HP panel ini nongol di tepi bawah layar = kelihatan kepotong.
+    if (Math.abs(top - window.scrollY) > 4) {
       window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
   }, [results]);
