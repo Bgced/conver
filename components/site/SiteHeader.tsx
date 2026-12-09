@@ -12,7 +12,7 @@ import Link from "next/link";
 import { Crown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { QuotaChip } from "./QuotaChip";
-import { LangToggle } from "./LangToggle";
+import { ThemeToggle } from "./ThemeToggle";
 import { QuotaBar } from "./QuotaBar";
 import { Ticker } from "./Ticker";
 import { AdminPanel } from "./AdminPanel";
@@ -88,7 +88,7 @@ export function SiteHeader() {
               <Crown size={15} aria-hidden />
               <span className="hidden sm:inline">{t("nav.premium")}</span>
             </Link>
-            <LangToggle />
+            <ThemeToggle />
             <span className="hidden sm:inline-flex">
               <QuotaChip />
             </span>

@@ -108,7 +108,7 @@ export function PremiumSection() {
           aria-hidden
           className="grid h-11 w-11 place-items-center rounded-2xl border-2 border-brand bg-base-deep"
         >
-          <Crown size={22} color="#e0a526" aria-hidden />
+          <Crown size={22} color="var(--color-brand-strong)" aria-hidden />
         </span>
         <div>
           <h2 className="text-xl font-extrabold text-text">{t("nav.premium")}</h2>
@@ -129,10 +129,10 @@ export function PremiumSection() {
             aria-label={t("premium.copyFormat")}
             title={t("premium.copyFormat")}
           >
-            {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
+            {copied ? <Check size={13} color="var(--color-success)" aria-hidden /> : <Copy size={13} aria-hidden />}
           </button>
         </div>
-        <span className="rounded-full border-2 border-brand px-3 py-1 text-xs font-black text-brand">
+        <span className="rounded-full border-2 border-brand px-3 py-1 text-xs font-black text-brand-strong">
           {premium ? t("premium.active") : t("premium.left", { n: left })}
         </span>
       </div>
@@ -144,15 +144,15 @@ export function PremiumSection() {
           <p className="mt-2 text-3xl font-black text-text">{t("premium.freePrice")}</p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             <li className="flex items-start gap-2">
-              <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="var(--color-excel)" className="mt-0.5 shrink-0" aria-hidden />
               {t("premium.perDay", { n: QUOTA_PER_DAY })}
             </li>
             <li className="flex items-start gap-2">
-              <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="var(--color-excel)" className="mt-0.5 shrink-0" aria-hidden />
               {t("premium.allTools")}
             </li>
             <li className="flex items-start gap-2">
-              <Check size={16} color="#a3d61e" className="mt-0.5 shrink-0" aria-hidden />
+              <Check size={16} color="var(--color-excel)" className="mt-0.5 shrink-0" aria-hidden />
               {t("premium.noAccount")}
             </li>
           </ul>
@@ -160,12 +160,12 @@ export function PremiumSection() {
 
         {/* Kartu premium */}
         <div className="rounded-3xl border-2 border-brand bg-base-deep p-5">
-          <p className="text-sm font-black uppercase tracking-wider text-brand">Premium</p>
+          <p className="text-sm font-black uppercase tracking-wider text-brand-strong">Premium</p>
           <p className="mt-2 text-3xl font-black text-text">{price}</p>
           <ul className="mt-4 grid gap-2 text-sm font-semibold text-muted">
             {features.map((f) => (
               <li key={f} className="flex items-start gap-2">
-                <Check size={16} color="#e0a526" className="mt-0.5 shrink-0" aria-hidden />
+                <Check size={16} color="var(--color-brand-strong)" className="mt-0.5 shrink-0" aria-hidden />
                 {f}
               </li>
             ))}
@@ -216,7 +216,7 @@ export function PremiumSection() {
         >
           {t("premium.activate")}
         </button>
-        {msg && <p className="w-full text-sm font-semibold text-brand">{msg}</p>}
+        {msg && <p className="w-full text-sm font-semibold text-brand-strong">{msg}</p>}
       </form>
 
       {/* Modal QRIS */}
@@ -244,7 +244,7 @@ export function PremiumSection() {
               </button>
             </div>
             <p className="mt-1 text-sm font-semibold text-muted">
-              {t("premium.amount")} <span className="font-black text-brand">{price}</span>
+              {t("premium.amount")} <span className="font-black text-brand-strong">{price}</span>
             </p>
 
             <div className="mt-4 rounded-2xl border-2 border-line bg-white p-3">
@@ -292,7 +292,7 @@ export function PremiumSection() {
               onClick={copyFormat}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface-hi px-3 py-2 text-xs font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
             >
-              {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
+              {copied ? <Check size={13} color="var(--color-success)" aria-hidden /> : <Copy size={13} aria-hidden />}
               {copied ? t("premium.copied") : t("premium.copyFormat")}
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">

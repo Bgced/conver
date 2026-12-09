@@ -50,6 +50,8 @@
   --color-brand: #e0a526;       /* kuningan cerah: blok kuota, tombol utama */
   --color-brand-deep: #6d5612;  /* kuningan gelap: strip ticker / isi habis */
   --color-brand-tint: #2b2210;  /* latar bernada kuningan di kotak brand */
+  /* brand sebagai TEKS di atas latar gelap: sama dengan brand (lihat catatan). */
+  --color-brand-strong: #e0a526;
   --color-atur: #e0a526;
   --color-dari: #14b8a6;
   --color-ke: #3b82f6;
@@ -77,6 +79,52 @@
   --grad-gambar: linear-gradient(#22b8d6, #22b8d6);
   --grad-dokumen: linear-gradient(#e8dcc2, #e8dcc2);
 }
+
+/* ── TEMA TERANG (white mode) ─────────────────────────────────────────────────
+   Prinsipnya sama kayak versi gelap: netral hangat rendah-chroma, cuman
+   hubungan gelap-terangnya dibalik. Pilihan angka:
+
+   - base #f7f4ec: kertas krem hangat, BUKAN putih #fff. Putih absolut di OLED
+     itu sakit (halation + flicker PWM di brightness rendah); di IPS putih
+     absolut bikin black-crush di tepi. Off-white hangat nyaman di ketiga panel.
+   - text #211f1a: arang hangat, bukan #000. Hitam absolut di atas terang
+     maksimalin halation di OLED.
+   - muted #5b5648: ~6.7:1 ke base — sepadan dengan peran muted di tema gelap.
+   - brand-strong #8a6400: kuningan sebagai TEKS. #e0a526 di atas krem cuma
+     1.9:1 (illegible); versi gelap ini ~4.9:1 dan tetap kebaca "brass".
+   - danger #8a4b00 / success #1e7a3d: versi gelap buat teks status di latar
+     terang (versi terang #ffc861/#4ade80 cuma buat teks di atas gelap).
+   Semua utility Tailwind (bg-base, text-text, dst.) otomatis ikut karena
+   nilainya resolve lewat var --color-*. */
+html[data-theme="light"] {
+  --color-base: #f7f4ec;
+  --color-base-deep: #eae4d4;
+  --color-surface: #fdfcf7;
+  --color-surface-hi: #efe9da;
+  --color-line: #d8d1bf;
+  --color-text: #211f1a;
+  --color-muted: #5b5648;
+  --color-ink: #14130f;
+  --color-danger: #8a4b00;
+  --color-success: #1e7a3d;
+  --color-brand: #e0a526;
+  --color-brand-deep: #6d5612;
+  --color-brand-tint: #f4ead2;
+  --color-brand-strong: #8a6400;
+  color-scheme: light;
+}
+
+/* Varian terang buat selector yang nilainya di-hardcode (bukan var). */
+html[data-theme="light"] :focus-visible { outline-color: #6d5612; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #b5ac97; }
+html[data-theme="light"] .btn-ink:hover:not(:disabled) { background: #e6e0cf; }
+html[data-theme="light"] .input-dark:hover { border-color: #a29a83; }
+html[data-theme="light"] ::selection { background: #c9a227; color: #14130f; }
+
+/* Mesh blob: di latar terang, opacity dikecilin biar warna glow-nya nggak
+   "kotor" di IPS dan nggak keliatan bekas smear di OLED. */
+html[data-theme="light"] .mesh .b1 { opacity: 0.06; }
+html[data-theme="light"] .mesh .b2 { opacity: 0.05; }
 
 @layer base {
   html {

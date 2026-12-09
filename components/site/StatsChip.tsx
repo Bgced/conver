@@ -42,7 +42,7 @@ export function StatsChip() {
       className="hard-sm inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-surface px-3 py-1.5 text-xs font-black text-text"
       title={t("stats.title")}
     >
-      <Users size={14} aria-hidden className="text-brand" />
+      <Users size={14} aria-hidden className="text-brand-strong" />
       {label}
     </span>
   );

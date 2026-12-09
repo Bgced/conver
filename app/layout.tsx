@@ -40,8 +40,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#131311",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#131311" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f2e8" },
+  ],
 };
+
+/** Skrip anti-FOUC: pasang tema tersimpan sebelum paint pertama. Harus inline
+ *  di <head> biar token warna udah bener waktu frame pertama kegambar. */
+const THEME_INIT = `(function(){try{var t=localStorage.getItem("conver.theme.v1");if(t!=="light")t="dark";document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`;
 
 export default function RootLayout({
   children,
@@ -49,7 +56,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${jakarta.variable} ${jetbrains.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="antialiased">
         {/* mesh blob bergerak pelan: aria-hidden, pointer-events-none, di bawah konten */}
         <div className="mesh" aria-hidden="true">

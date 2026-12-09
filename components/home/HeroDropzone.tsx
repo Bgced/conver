@@ -1,13 +1,14 @@
 // language: TSX, file: components/home/HeroDropzone.tsx, runtime: client.
-// Dropzone hero foto->PDF dengan tombol START di depan: pilih/lepas file dulu,
-// file cuma disimpan di daftar (nggak langsung diproses), baru konversi jalan
-// setelah tombol "Start converting" ditekan. Validasi ekstensi/ukuran/jumlah,
-// kuota dipotong saat start, dan hasilnya dikasih tombol Unduh (tanpa auto-download).
+// Dropzone hero dengan pemilih format tujuan: pilih/lepas file dulu, pilih mau
+// dikonversi jadi apa (PDF / JPG / PNG / WebP), baru konversi jalan setelah
+// tombol "Start converting" ditekan. Validasi ekstensi/ukuran/jumlah, kuota
+// dipotong saat start, hasilnya dikasih tombol unduh (per file atau ZIP semua),
+// tanpa auto-download.
 
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, Loader2, ArrowRight, X } from "lucide-react";
+import { Camera, Loader2, ArrowRight, X, Package } from "lucide-react";
 import { consumeQuota, recordFiles } from "@/lib/quota";
 import { reportConversion } from "@/lib/stats";
 import { useI18n } from "@/lib/i18n";
@@ -16,21 +17,34 @@ const ACCEPT = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".hei
 const MAX_FILES = 60;
 const MAX_MB = 80;
 
+/** Format tujuan yang bisa dipilih di hero. PDF = semua foto jadi satu
+ *  dokumen; lainnya = satu hasil per file. */
+const TARGETS = [
+  { id: "pdf", label: "PDF" },
+  { id: "jpg", label: "JPG" },
+  { id: "png", label: "PNG" },
+  { id: "webp", label: "WebP" },
+] as const;
+
+type Target = (typeof TARGETS)[number]["id"];
+
+/** Hasil konversi: blob ikut disimpan biar bisa dibungkus jadi ZIP. */
+type Result = { url: string; name: string; blob: Blob };
+
 export function HeroDropzone() {
   const { t, n } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [target, setTarget] = useState<Target>("pdf");
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
-  const [result, setResult] = useState<{ url: string; name: string } | null>(null);
+  const [results, setResults] = useState<Result[]>([]);
 
-  function clearResult() {
-    if (result) {
-      URL.revokeObjectURL(result.url);
-      setResult(null);
-    }
+  function clearResults() {
+    for (const r of results) URL.revokeObjectURL(r.url);
+    setResults([]);
   }
 
   /** Terima file dari dialog/drag: validasi dulu, TIDAK langsung mengonversi. */
@@ -58,7 +72,7 @@ export function HeroDropzone() {
       }
     }
     setErr(null);
-    clearResult();
+    clearResults();
     setFiles(arr);
   }
 
@@ -78,30 +92,81 @@ export function HeroDropzone() {
       return;
     }
     setErr(null);
-    clearResult();
+    clearResults();
     setBusy(true);
     setProg({ done: 0, total: files.length });
     try {
-      const { imagesToPdfEx } = await import("@/lib/convert");
-      const outName =
-        files.length === 1
-          ? `${files[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
-          : "foto-ilikepdf.pdf";
-      const out = await imagesToPdfEx(
-        files,
-        { pageSize: "original", margin: 0, quality: 92 },
-        outName,
-        (done, total) => setProg({ done, total })
-      );
-      setResult({ url: URL.createObjectURL(out.blob), name: out.name });
-      recordFiles(files.length);
-      void reportConversion(files.length);
+      if (target === "pdf") {
+        const { imagesToPdfEx } = await import("@/lib/convert");
+        const outName =
+          files.length === 1
+            ? `${files[0]!.name.replace(/\.[^.]+$/, "")}.pdf`
+            : "photos-ilikepdf.pdf";
+        const out = await imagesToPdfEx(
+          files,
+          { pageSize: "original", margin: 0, quality: 92 },
+          outName,
+          (done, total) => setProg({ done, total })
+        );
+        setResults([{ url: URL.createObjectURL(out.blob), name: out.name, blob: out.blob }]);
+        recordFiles(files.length);
+        void reportConversion(files.length);
+      } else {
+        const { imagesToRaster } = await import("@/lib/image");
+        const outs = await imagesToRaster(files, { format: target }, (done, total) =>
+          setProg({ done, total })
+        );
+        setResults(
+          outs.map((out) => ({ url: URL.createObjectURL(out.blob), name: out.name, blob: out.blob }))
+        );
+        recordFiles(outs.length);
+        void reportConversion(outs.length);
+      }
     } catch (e) {
       setErr(e instanceof Error && e.message ? e.message : t("hero.errFail"));
     } finally {
       setBusy(false);
       setProg(null);
     }
+  }
+
+  /** Bungkus semua hasil jadi satu ZIP (fflate sudah dependensi proyek). */
+  async function downloadZip() {
+    if (results.length === 0) return;
+    try {
+      const { zipSync } = await import("fflate");
+      const entries: Record<string, Uint8Array> = {};
+      for (const r of results) {
+        const bytes = new Uint8Array(await r.blob.arrayBuffer());
+        let key = r.name;
+        let count = 2;
+        while (entries[key]) {
+          const dot = r.name.lastIndexOf(".");
+          key = dot > 0 ? `${r.name.slice(0, dot)} (${count})${r.name.slice(dot)}` : `${r.name} (${count})`;
+          count += 1;
+        }
+        entries[key] = bytes;
+      }
+      const zipped = zipSync(entries);
+      const url = URL.createObjectURL(
+        new Blob([zipped as unknown as BlobPart], { type: "application/zip" })
+      );
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ilikepdf-${target}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch {
+      setErr(t("ws.errZip"));
+    }
+  }
+
+  function resetAll() {
+    clearResults();
+    setFiles([]);
+    setErr(null);
   }
 
   return (
@@ -118,8 +183,39 @@ export function HeroDropzone() {
         }}
       />
 
-      {/* Tombol utama di depan: Start converting */}
+      {/* Pemilih format tujuan: mau dikonversi jadi apa */}
       <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-black uppercase tracking-wider text-muted">
+          {t("hero.toLabel")}
+        </span>
+        <div
+          role="group"
+          aria-label={t("hero.formatLabel")}
+          className="flex shrink-0 items-center gap-0.5 rounded-lg border-2 border-line bg-base-deep p-0.5"
+        >
+          {TARGETS.map((opt) => {
+            const active = target === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setTarget(opt.id)}
+                disabled={busy}
+                aria-pressed={active}
+                aria-label={`${t("hero.toLabel")} ${opt.label}`}
+                className={`rounded-md px-2.5 py-1 text-[0.7rem] font-black uppercase tracking-wider transition-colors disabled:cursor-not-allowed ${
+                  active ? "bg-brand text-ink" : "text-muted hover:text-text"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tombol utama: Start converting */}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={start}
@@ -138,9 +234,7 @@ export function HeroDropzone() {
           <button
             type="button"
             onClick={() => {
-              setFiles([]);
-              clearResult();
-              setErr(null);
+              resetAll();
               inputRef.current?.click();
             }}
             className="rounded-2xl border-2 border-line bg-surface px-4 py-3 text-sm font-black text-text transition-all hover:-translate-y-0.5 hover:border-brand"
@@ -226,27 +320,61 @@ export function HeroDropzone() {
       )}
 
       {/* Hasil */}
-      {result && !busy && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
-          <p className="text-sm font-bold text-text">{t("hero.pdfReady", { name: result.name })}</p>
-          <a
-            href={result.url}
-            download={result.name}
-            className="rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
-          >
-            {t("ws.download")}
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              clearResult();
-              setFiles([]);
-            }}
-            className="flex items-center gap-1.5 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-sm font-bold text-text transition-all hover:-translate-y-0.5"
-          >
-            <X size={14} aria-hidden />
-            {t("ws.reset")}
-          </button>
+      {results.length > 0 && !busy && (
+        <div className="mt-4 rounded-2xl border-2 border-ink bg-surface-hi px-4 py-3">
+          {results.length === 1 ? (
+            <p className="text-sm font-bold text-text">
+              {target === "pdf"
+                ? t("hero.pdfReady", { name: results[0]!.name })
+                : t("hero.filesReady", { n: 1 })}
+            </p>
+          ) : (
+            <p className="text-sm font-bold text-text">
+              {t("hero.filesReady", { n: n(results.length) })}
+            </p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            {results.length === 1 ? (
+              <a
+                href={results[0]!.url}
+                download={results[0]!.name}
+                className="rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+              >
+                {t("ws.download")}
+              </a>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={downloadZip}
+                  className="flex items-center gap-1.5 rounded-2xl border-2 border-ink bg-brand px-5 py-2.5 text-sm font-black text-ink transition-all hover:-translate-y-0.5"
+                >
+                  <Package size={14} aria-hidden />
+                  {t("hero.zip")}
+                </button>
+                <ul className="grid max-w-full gap-0.5">
+                  {results.slice(0, 5).map((r) => (
+                    <li key={r.name} className="truncate text-xs font-semibold text-muted">
+                      <a href={r.url} download={r.name} className="underline underline-offset-2 hover:text-text">
+                        {r.name}
+                      </a>
+                    </li>
+                  ))}
+                  {results.length > 5 && (
+                    <li className="text-xs font-semibold text-muted">+{n(results.length - 5)}</li>
+                  )}
+                </ul>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={resetAll}
+              className="flex items-center gap-1.5 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-sm font-bold text-text transition-all hover:-translate-y-0.5"
+            >
+              <X size={14} aria-hidden />
+              {t("ws.reset")}
+            </button>
+          </div>
         </div>
       )}
 

@@ -1,13 +1,11 @@
 // language: TSX, file: lib/i18n.tsx, runtime: client (provider dipasang di layout).
-// Default SELALU Inggris. Operator bisa ganti ke Indonesia lewat saklar ID | EN
-// di header; pilihannya disimpan di localStorage (conver.lang.v1). Setelan browser
-// sudah nggak dipakai, biar tampilan awal konsisten Inggris buat semua orang.
-// Server merender Inggris dulu (HTML awal + SEO konsisten default), lalu hydrate
-// memasang pilihan tersimpan kalau ada.
+// UI SATU bahasa: Inggris. Bekas saklar ID/EN udah dipensiunin dan diganti toggle
+// tema (gelap/terang) — lihat components/site/ThemeToggle.tsx. API useI18n()
+// tetap sama (t, n, lang) biar komponen konsumen nggak perlu diubah; lang selalu "en".
 
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 export type Lang = "en" | "id";
 
@@ -20,7 +18,9 @@ const EN = {
   "nav.tagline": "no upload · free",
   "nav.menu": "Open menu",
   "nav.close": "Close menu",
-  "lang.label": "Language",
+  "theme.label": "Switch between dark and light mode",
+  "theme.dark": "Switch to light mode",
+  "theme.light": "Switch to dark mode",
   "quota.label": "Today's quota: {n}/{max}",
   "quota.empty": "Quota used up: {n}/{max}",
   "quota.unlimited": "Premium: unlimited",
@@ -51,17 +51,21 @@ const EN = {
   "hero.orDrop": "or drop files here",
   "hero.selected": "{n} files ready",
   "hero.change": "Change files",
+  "hero.toLabel": "Convert to",
+  "hero.formatLabel": "Output format",
+  "hero.filesReady": "{n} files ready to download",
+  "hero.zip": "Download all as ZIP",
   "hero.errNeed": "Pick at least one photo first.",
   "hero.busy": "Working",
   "hero.pdfReady": "PDF ready — {name}",
-  "hero.ariaBusy": "Converting photos to PDF",
-  "hero.ariaPick": "Pick photos to turn into a PDF",
+  "hero.ariaBusy": "Converting photos",
+  "hero.ariaPick": "Pick photos to convert",
   "hero.errMany": "Too many files. Max {n} photos at once.",
   "hero.errExt": "\"{name}\" is not a supported photo format (JPG, PNG, WebP, HEIC, and others).",
   "hero.errEmpty": "\"{name}\" is empty, pick another file.",
   "hero.errBig": "\"{name}\" is too big. Max {mb} MB per photo.",
   "hero.errQuota": "Today's free quota is used up. Come back tomorrow or turn on Premium.",
-  "hero.errFail": "Couldn't turn the photo into a PDF. Try again.",
+  "hero.errFail": "Couldn't convert that. Try again.",
   "home.intro1": "iLikePDF is an all-in-one file converter for anyone who needs results fast without installing an app. Merge PDFs for an assignment, turn iPhone photos into JPG, or move Excel data into JSON, all done in seconds right inside the browser tab.",
   "home.intro2": "No file is sent over the internet: conversions run on your device, which makes it a good fit for confidential documents, thesis files, or office data. Free, no watermark, works on both phone and laptop.",
   "home.count": "{n} tools",
@@ -210,273 +214,37 @@ const EN = {
 
 export type TKey = keyof typeof EN;
 
-const ID: Record<TKey, string> = {
-  "nav.home": "Beranda",
-  "nav.tools": "Alat",
-  "nav.privacy": "Privasi",
-  "nav.premium": "Premium",
-  "nav.premiumTitle": "Premium: kuota harian unlimited",
-  "nav.tagline": "tanpa upload · gratis",
-  "nav.menu": "Buka menu",
-  "nav.close": "Tutup menu",
-  "lang.label": "Bahasa",
-  "quota.label": "Kuota hari ini: {n}/{max}",
-  "quota.empty": "Kuota habis: {n}/{max}",
-  "quota.unlimited": "Premium: unlimited",
-  "quota.used": "habis",
-  "quota.title": "Kuota konversi gratis {max} per hari, reset tiap tanggal ganti",
-  "quota.titlePremium": "Premium aktif: kuota harian unlimited",
-  "quota.copyId": "Salin User ID",
-  "quota.copyIdTitle": "Salin User ID buat daftar Premium",
-  "quota.barLabel": "Kuota terpakai hari ini",
-  "ticker.1": "Gratis {n} konversi tiap hari",
-  "ticker.2": "File diproses di browser kamu, nggak pernah diunggah",
-  "ticker.3": "Premium unlimited Rp15.000 / bulan",
-  "ticker.4": "68 alat konversi lengkap di satu tempat",
-  "ticker.5": "Bantuan: Cedric, WA 081218554350",
-  "ticker.6": "Instagram: @cekaaell",
-  "hero.sticker1": "gratis tanpa akun",
-  "hero.sticker2": "tanpa upload",
-  "hero.sticker3": "{n} alat",
-  "hero.h1a": "Ubah file jadi format lain,",
-  "hero.h1b": "tanpa ribet.",
-  "hero.p": "Foto ke PDF, PDF ke Word, HEIC ke JPG, Excel ke CSV, dan banyak lagi. Semua diproses di browser kamu, jadi file nggak pernah diunggah ke server mana pun.",
-  "hero.start": "Mulai konversi",
-  "hero.browse": "Jelajahi semua alat",
-  "hero.drop": "Taruh file di sini, atau pilih dari perangkat",
-  "hero.camera": "Kamera",
-  "hero.gallery": "Galeri",
-  "hero.choose": "Pilih file",
-  "hero.orDrop": "atau taruh file di sini",
-  "hero.selected": "{n} file siap",
-  "hero.change": "Ganti file",
-  "hero.errNeed": "Pilih minimal satu foto dulu.",
-  "hero.busy": "Sedang diproses",
-  "hero.pdfReady": "PDF siap — {name}",
-  "hero.ariaBusy": "Lagi ngubah foto ke PDF",
-  "hero.ariaPick": "Pilih foto buat dijadikan PDF",
-  "hero.errMany": "Kebanyakan file. Maksimal {n} foto sekaligus.",
-  "hero.errExt": "\"{name}\" bukan format foto yang didukung (JPG, PNG, WebP, HEIC, dan lainnya).",
-  "hero.errEmpty": "\"{name}\" kosong, coba pilih file lain ya.",
-  "hero.errBig": "\"{name}\" kegedean. Maksimal {mb} MB per foto.",
-  "hero.errQuota": "Kuota gratis hari ini udah habis. Balik besok atau aktifkan Premium ya.",
-  "hero.errFail": "Gagal ngubah foto ke PDF. Coba lagi ya.",
-  "home.intro1": "iLikePDF adalah konverter file serba bisa buat kamu yang butuh hasil cepat tanpa repot install aplikasi. Dari menggabungkan PDF tugas, mengubah foto iPhone jadi JPG, sampai memindahkan data Excel ke JSON, semuanya beres dalam hitungan detik langsung di halaman browser.",
-  "home.intro2": "Nggak ada file yang dikirim ke internet: proses konversinya jalan di perangkat kamu, cocok buat dokumen rahasia, skripsi, atau data kantor. Gratis, tanpa batas watermark, dan bisa dipakai dari HP maupun laptop.",
-  "home.count": "{n} alat",
-  "premium.sub": "Kuota harian {n} konversi gratis. Mau unlimited? Ambil Premium.",
-  "premium.idLabel": "ID kamu",
-  "premium.idTitle": "ID ini yang kamu kirim ke admin setelah bayar QRIS",
-  "premium.copyFormat": "Salin format DM pembayaran",
-  "premium.active": "Aktif di perangkat ini",
-  "premium.left": "Sisa kuota: {n}",
-  "premium.free": "Gratis",
-  "premium.perDay": "{n} konversi per hari",
-  "premium.allTools": "Semua alat, semua format",
-  "premium.noAccount": "Tanpa akun, tanpa upload",
-  "premium.freePrice": "Rp0",
-  "premium.price": "Rp15.000 / bulan",
-  "premium.feat1": "Konversi unlimited: kuota gratis {n} per hari dilepas",
-  "premium.feat2": "Semua 68 alat tetap jalan, tanpa antrian",
-  "premium.feat3": "Tanpa watermark di hasil unduhan",
-  "premium.feat4": "Proses tetap di browser kamu, file nggak pernah diunggah",
-  "premium.payQris": "Bayar via QRIS",
-  "premium.deactivate": "Nonaktifkan Premium",
-  "premium.codeLabel": "Kode aktivasi Premium",
-  "premium.codePlaceholder": "Dikasih admin setelah bayar",
-  "premium.activate": "Aktifkan",
-  "premium.codeEmpty": "Kode aktivasinya masih kosong.",
-  "premium.codeOk": "Premium aktif. Kuota harian jadi unlimited di perangkat ini.",
-  "premium.codeBad": "Kode nggak cocok sama ID perangkat ini ({id}). Cek lagi atau minta ke admin.",
-  "premium.deactivated": "Premium dinonaktifin. Balik ke kuota harian.",
-  "premium.modal": "Bayar via QRIS",
-  "premium.amount": "Sebesar",
-  "premium.scanHint": "scan pakai m-banking atau e-wallet apa pun yang ada QRIS",
-  "premium.qrBroken": "QR nggak tampil? Buka gambarnya di tab baru",
-  "premium.step1": "1. Scan gambar di atas, bayar sesuai nominal.",
-  "premium.step2": "2. Salin format DM, kirim ke admin bareng bukti transfer:",
-  "premium.step3": "3. Admin balas kasih kode aktivasi.",
-  "premium.step4": "4. Masukin kode di kolom aktivasi, kelar.",
-  "premium.dmHeader": "Pembayaran Premium iLikePDF",
-  "premium.dmName": "Nama: (isi nama kamu)",
-  "premium.dmId": "ID: {id}",
-  "premium.dmAmount": "Nominal: {price}",
-  "premium.dmProof": "Bukti transfer: (lampirkan gambarnya)",
-  "premium.copied": "Format tersalin",
-  "premium.contactWa": "WA {n}",
-  "premium.contactIg": "IG {n}",
-  "premium.waTitle": "Chat admin di WA {n}",
-  "premium.igTitle": "DM admin di IG {n}",
-  "premium.close": "Tutup",
-  "footer.desc": "Konverter file serba bisa yang jalan di browser kamu. File nggak pernah diunggah ke server, jadi aman buat dokumen sensitif.",
-  "footer.categories": "Kategori",
-  "footer.madeBy": "Dibuat oleh",
-  "ws.drop": "Taruh file di sini, atau klik buat pilih",
-  "ws.choose": "Pilih file",
-  "ws.addMore": "Tambah file",
-  "ws.run": "Jalankan",
-  "ws.reset": "Reset",
-  "ws.download": "Unduh",
-  "ws.downloadAll": "Unduh semua",
-  "ws.processing": "Memproses",
-  "ws.done": "Selesai",
-  "ws.failed": "Gagal",
-  "ws.options": "Opsi",
-  "ws.result": "Hasil",
-  "ws.files": "{n} file",
-  "ws.private": "Jalan di browser kamu. Nggak ada yang diunggah.",
-  "ws.textLabel": "Teks base64",
-  "ws.pickFile": "Pilih {label}",
-  "ws.dropTitle": "Tarik file ke sini",
-  "ws.dropHint": "atau klik buat pilih, maksimal {mb} MB per file",
-  "ws.dropHintMany": ", sampai {n} file",
-  "ws.camera": "Ambil foto langsung dari kamera",
-  "ws.moveUp": "Naikkan {name}",
-  "ws.moveDown": "Turunkan {name}",
-  "ws.remove": "Hapus {name}",
-  "ws.cancel": "Batalkan",
-  "ws.again": "Konversi lagi",
-  "ws.zip": "Unduh semua jadi satu ZIP",
-  "ws.privateNote": "Prosesnya di browser kamu, file nggak pernah diunggah.",
-  "ws.indeterminate": "Lagi diproses...",
-  "ws.progress": "Jalan {pct}%",
-  "ws.fileCount": "{done}/{total} file",
-  "ws.ready": "Udah kelar nih ({n} file)",
-  "ws.empty": "Hasilnya muncul di sini begitu konversi kelar.",
-  "ws.errorHint": "Perbaiki file-nya terus coba lagi, ya.",
-  "ws.errExt": "\"{name}\" bukan {label}. Pilih file yang cocok ya.",
-  "ws.errEmpty": "\"{name}\" isinya kosong, coba file lain.",
-  "ws.errBig": "\"{name}\" kegedean ({size}). Maksimal {mb} MB per file.",
-  "ws.errMagic": "\"{name}\" isinya bukan {label} (kebaca jadi {kind}). Coba file yang bener ya.",
-  "ws.errNotImage": "bukan gambar",
-  "ws.errText": "Tempel dulu teks base64-nya ya.",
-  "ws.errNoFiles": "Belum ada file. Tarik file ke sini atau klik buat pilih.",
-  "ws.errMin": "Tool ini butuh minimal {n} file.",
-  "ws.errQuota": "Kuota hari ini habis ({n} konversi). Besok otomatis reset, atau beli Premium di beranda biar unlimited.",
-  "ws.errNone": "Nggak ada hasil yang bisa dibuat dari file itu.",
-  "ws.errFailed": "Yah, gagal. {msg} Coba lagi ya.",
-  "ws.errZip": "Zip-nya gagal dibuat. Coba unduh satu per satu ya.",
-  "ws.failGeneric": "Prosesnya gagal.",
-  "search.label": "Cari tool konversi",
-  "search.placeholder": "Mau ngonversi apa? Mis. heic, pdf ke jpg...",
-  "search.clear": "Bersihkan pencarian",
-  "search.empty": "Nggak ketemu. Coba kata lain, mis. \"kompres\" atau \"excel\".",
-  "tool.back": "Semua alat",
-  "tool.faq": "Pertanyaan seputar {cat}",
-  "stats.both": "{people} orang udah convert {files} file di sini",
-  "stats.people": "{n} orang udah convert file di sini",
-  "stats.filesOnly": "{n} file udah dikonversi",
-  "stats.none": "Belum ada konversi tercatat — jadi yang pertama",
-  "stats.bothOneOne": "1 orang udah convert 1 file di sini",
-  "stats.bothOnePerson": "1 orang udah convert {files} file di sini",
-  "stats.bothOneFile": "{people} orang udah convert 1 file di sini",
-  "stats.peopleOne": "1 orang udah convert file di sini",
-  "stats.filesOnlyOne": "1 file udah dikonversi",
-  "stats.title": "Dihitung anonim di server: cuma ID perangkat acak dan jumlah file yang kelar. Nggak ada nama file atau isi dokumen.",
-  "privacy.sticker1": "privasi dulu",
-  "privacy.sticker2": "tanpa upload",
-  "privacy.h1a": "Kebijakan privasi,",
-  "privacy.h1b": "versi singkat.",
-  "privacy.intro": "iLikePDF dibuat supaya dokumen sensitif nggak perlu keluar dari perangkat kamu. Halaman ini menjelaskan apa yang benar-benar terjadi saat kamu mengonversi file, tanpa bahasa hukum yang bikin bingung.",
-  "privacy.p1t": "File nggak pernah dikirim",
-  "privacy.p1b": "Semua konversi (PDF, gambar, Excel, Word, OCR, sampai kompres) jalan di dalam browser kamu. File dibaca dari disk lewat File API, diproses di memori tab, lalu hasilnya langsung diunduh lagi. Server nggak menerima byte file-nya.",
-  "privacy.p2t": "Yang dikirim cuma angka kuota",
-  "privacy.p2b": "Kuota gratis {n} konversi per hari dihitung dari perangkat kamu sendiri. Hitungannya disimpan di localStorage browser, bukan di akun. Nggak ada login, email, atau profil yang dibuat.",
-  "privacy.p3t": "Kode Premium tersimpan lokal",
-  "privacy.p3b": "Kode aktivasi Premium berlaku untuk ID perangkat kamu. Setelah diaktifkan, statusnya disimpan di localStorage perangkat itu. Kalau cache browser dibersihkan, status Premium ikut hilang dan kamu bisa minta kode baru ke admin.",
-  "privacy.p4t": "Penghitung konversi anonim",
-  "privacy.p4b": "Biar footer bisa nampilin berapa orang yang udah pakai iLikePDF, tiap konversi yang kelar cuma ngirim ID perangkat acak plus jumlah file yang dihasilkan. Nggak ada nama file, isi dokumen, atau data yang bisa ngenalin kamu. Kalau data situs dibersihkan, ID anonimnya mulai lagi dari baru.",
-  "privacy.notTitle": "Yang nggak kami minta",
-  "privacy.not1": "Nggak ada akun, email, atau nomor telepon yang wajib didaftarkan.",
-  "privacy.not2": "Nggak ada file yang disimpan di server, jadi nggak ada riwayat dokumen.",
-  "privacy.not3": "Nggak ada penjualan data ke pihak lain, karena data dokumennya nggak pernah kami pegang.",
-  "privacy.contactTitle": "Kalau ada pertanyaan",
-  "privacy.contactBody": "Soal kuota, aktivasi Premium, atau privasi, hubungi admin langsung:",
-  "privacy.waPrefill": "Halo admin iLikePDF, mau tanya soal privasi.",
-  "privacy.backTo": "Balik ke",
-  "privacy.toolList": "daftar alat",
-  "privacy.or": "atau",
-  "privacy.home": "beranda",
-  "nf.title": "404, nyasar nih.",
-  "nf.body": "Alat yang kamu cari nggak ada di iLikePDF. Coba pilih dari kategori di bawah ya.",
-  "nf.home": "Balik ke beranda",
-  "errpage.title": "Yah, ada yang error.",
-  "errpage.body": "Halaman ini lagi nggak bisa dibuka. Coba muat ulang dulu ya.",
-  "errpage.retry": "Coba lagi",
-  "errpage.home": "Balik beranda",
-  "errpage.code": "Kode: {code}",
-};
-
-/** Deteksi bahasa dari setelan browser. Tidak dipakai UI (default selalu Inggris),
- *  disimpan buat tooling/eksperimen yang masih butuh. */
-export function detectLang(): Lang {
-  if (typeof navigator === "undefined") return "en";
-  const raw = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
-  const langs = Array.from(raw).map((l) => String(l).toLowerCase());
-  return langs.some((l) => l.startsWith("id")) ? "id" : "en";
-}
-
-/** Format angka ikut bahasa aktif: 1.234 (id) vs 1,234 (en). */
-export function formatNumber(value: number, lang: Lang): string {
-  return new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US").format(value);
+/** Format angka gaya Inggris: 1,234. */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat("en-US").format(value);
 }
 
 type Ctx = {
   lang: Lang;
-  setLang: (next: Lang) => void;
   t: (k: TKey, vars?: Record<string, string | number>) => string;
   n: (value: number) => string;
 };
 
 const LangCtx = createContext<Ctx>({
   lang: "en",
-  setLang: () => {},
   t: (k) => EN[k],
-  n: (value) => new Intl.NumberFormat("en-US").format(value),
+  n: (value) => formatNumber(value),
 });
 
-const KEY_LANG = "conver.lang.v1";
-
+/** UI situs berbahasa Inggris; `lang` selalu "en". */
 export function LangProvider({ children }: { children: ReactNode }) {
-  // Default SELALU Inggris. Pilihan manual (tombol ID/EN) disimpan di
-  // localStorage; setelan browser nggak dipakai lagi biar tampilan awal konsisten.
-  const [lang, setLangState] = useState<Lang>("en");
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(KEY_LANG);
-      if (saved === "id" || saved === "en") setLangState(saved);
-    } catch {
-      // localStorage diblokir: tetap Inggris
-    }
-  }, []);
-
-  const setLang = useCallback((next: Lang) => {
-    setLangState(next);
-    try {
-      window.localStorage.setItem(KEY_LANG, next);
-    } catch {
-      // gagal simpan bukan alasan gagalin ganti bahasa
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
-  const value = useMemo<Ctx>(() => {
-    const table = lang === "id" ? ID : EN;
-    return {
-      lang,
-      setLang,
+  const value = useMemo<Ctx>(
+    () => ({
+      lang: "en" as Lang,
       t: (k, vars) => {
-        const tpl = table[k] ?? EN[k];
+        const tpl = EN[k];
         if (!vars) return tpl;
         return tpl.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
       },
-      n: (v) => formatNumber(v, lang),
-    };
-  }, [lang, setLang]);
+      n: formatNumber,
+    }),
+    []
+  );
 
   return <LangCtx.Provider value={value}>{children}</LangCtx.Provider>;
 }

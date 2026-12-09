@@ -89,7 +89,7 @@ export function QuotaBar() {
           className="hidden shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text sm:flex"
           title={t("quota.copyIdTitle")}
         >
-          {copied ? <Check size={13} color="#4ade80" aria-hidden /> : <Copy size={13} aria-hidden />}
+          {copied ? <Check size={13} color="var(--color-success)" aria-hidden /> : <Copy size={13} aria-hidden />}
           <span className="hidden md:inline">ID {uid}</span>
           <span className="md:hidden">{uid.replace("IKP-", "")}</span>
         </button>

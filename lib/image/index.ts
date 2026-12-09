@@ -6,6 +6,7 @@ export type { ImageKind } from "./magic";
 export { detectImageKind, kindLabel, kindMime } from "./magic";
 
 export {
+  imagesToRaster,
   heicConvert,
   otherToRaster,
   toWebp,

@@ -132,6 +132,34 @@ export async function heicConvert(
 }
 
 /* ------------------------------------------------------------------ *
+ * 1b. Semua jenis gambar -> JPG/PNG/WebP (dipakai hero homepage).
+ *      Penerimaannya longgar: boleh HEIC, TIFF, AVIF, ICO, dan lainnya —
+ *      yang penting magic bytes-nya kebaca sebagai gambar.
+ * ------------------------------------------------------------------ */
+export async function imagesToRaster(
+  files: File[],
+  opts: Record<string, string>,
+  onProgress?: ProgressFn,
+  signal?: AbortSignal,
+): Promise<OutFile[]> {
+  const target = parseTarget(opts.format, ["jpg", "png", "webp"], "jpg");
+  const quality = parseQuality(opts.quality, DEFAULT_LOSSY);
+  return await runAll(
+    files,
+    async (file) => {
+      try {
+        const v = await readImage(file, null, "image");
+        return await convertOne(v, target, quality, target, signal);
+      } catch (err) {
+        throw withName(file.name, err);
+      }
+    },
+    onProgress,
+    signal,
+  );
+}
+
+/* ------------------------------------------------------------------ *
  * 2. Gambar lain (AVIF/WebP/BMP/GIF/ICO/TIFF/JPG/PNG) ke JPG/PNG
  * ------------------------------------------------------------------ */
 const OTHER_RASTER_KINDS: readonly ImageKind[] = [

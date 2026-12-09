@@ -100,11 +100,11 @@ export function PrivacyContent() {
 
       <p className="mt-8 text-sm font-semibold text-muted">
         {t("privacy.backTo")}{" "}
-        <Link href="/#alat" className="text-brand underline underline-offset-4">
+        <Link href="/#alat" className="text-brand-strong underline underline-offset-4">
           {t("privacy.toolList")}
         </Link>{" "}
         {t("privacy.or")}{" "}
-        <Link href="/" className="text-brand underline underline-offset-4">
+        <Link href="/" className="text-brand-strong underline underline-offset-4">
           {t("privacy.home")}
         </Link>
         .
