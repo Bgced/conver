@@ -61,30 +61,31 @@ export function SiteHeader() {
             {t("nav.tagline")}
           </span>
 
-          {/* HP: nav turun ke baris sendiri (satu baris, bisa digeser) biar header
-              nggak jadi 5 baris dan makan seperempat layar; desktop tetap sebaris. */}
-          <nav className="order-3 -mx-1 flex w-full flex-nowrap items-center gap-0.5 overflow-x-auto px-1 text-[0.8rem] font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-3 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:text-sm">
+          {/* HP: nav turun ke baris sendiri (satu baris) biar header nggak jadi
+              5 baris; desktop tetap sebaris. py-2 = target tap 39px (WCAG min
+              24px) — pseudo-element ditolak karena ke-clip overflow-x nav. */}
+          <nav className="order-3 -mx-1 flex w-full flex-nowrap items-center gap-0 overflow-x-auto px-1 text-[0.8rem] font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-3 sm:ml-auto sm:w-auto sm:flex-wrap sm:gap-0.5 sm:overflow-visible sm:px-0 sm:text-sm">
             <Link
               href="/"
-              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
+              className="relative shrink-0 rounded-full border-2 border-transparent px-2 py-2 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-2.5"
             >
               {t("nav.home")}
             </Link>
             <Link
               href="/#alat"
-              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
+              className="relative shrink-0 rounded-full border-2 border-transparent px-2 py-2 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-2.5"
             >
               {t("nav.tools")}
             </Link>
             <Link
               href="/#how"
-              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
+              className="relative shrink-0 rounded-full border-2 border-transparent px-2 py-2 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-2.5"
             >
               {t("nav.how")}
             </Link>
             <Link
               href="/privacy"
-              className="shrink-0 rounded-full border-2 border-transparent px-2 py-1 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-1.5"
+              className="relative shrink-0 rounded-full border-2 border-transparent px-2 py-2 text-muted transition-colors hover:border-line hover:text-text sm:px-2.5 sm:py-2.5"
             >
               {t("nav.privacy")}
             </Link>
@@ -93,7 +94,7 @@ export function SiteHeader() {
           <span className="order-2 ml-auto flex items-center gap-1 sm:order-4 sm:ml-0">
             <Link
               href="/#premium"
-              className="edge-sm hard-sm flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2.5 py-1.5 text-ink transition-transform hover:-translate-y-0.5"
+              className="edge-sm hard-sm flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2.5 py-2 text-ink transition-transform hover:-translate-y-0.5"
               title={t("nav.premiumTitle")}
             >
               <Crown size={15} aria-hidden />

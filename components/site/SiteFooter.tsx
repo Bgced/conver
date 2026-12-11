@@ -50,7 +50,7 @@ export function SiteFooter() {
               <li key={c.id}>
                 <Link
                   href={`/#cat-${c.id}`}
-                  className="flex items-center gap-1.5 text-muted transition-colors hover:text-text"
+                  className="flex items-center gap-1.5 py-1 text-muted transition-colors hover:text-text"
                 >
                   <c.icon size={14} aria-hidden />
                   {lang === "en" ? c.labelEn : c.label}

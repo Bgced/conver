@@ -86,7 +86,7 @@ export function QuotaBar() {
         <button
           type="button"
           onClick={copyId}
-          className="hidden shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text sm:flex"
+          className="hidden shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2.5 py-1.5 text-xs font-black text-muted transition-all hover:-translate-y-0.5 hover:border-brand hover:text-text sm:flex"
           title={t("quota.copyIdTitle")}
         >
           {copied ? <Check size={13} color="var(--color-success)" aria-hidden /> : <Copy size={13} aria-hidden />}

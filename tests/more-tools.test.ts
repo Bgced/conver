@@ -56,14 +56,12 @@ describe("MORE_ENTRIES: 11 entry (10 format/konversi + scan dokumen)", () => {
 });
 
 describe("registry: allSlugs + loadEntry ngenalin tool baru", () => {
-  // Import registry = 68 tool + dynamic imports berat; di mesin sibuk bisa lebih
-  // dari 5s (default vitest) padahal test-nya sehat, jadi timeout-nya naik.
   it("semua slug baru masuk allSlugs (sitemap/generateStaticParams ikut)", async () => {
     const { allSlugs } = await import("@/lib/registry");
     const slugs = await allSlugs();
     for (const id of NEW_IDS) expect(slugs, id).toContain(id);
     expect(slugs.length).toBe(68);
-  }, 60000);
+  });
 
   it("loadEntry balikin source 'extra' + seo dari seo-texts", async () => {
     const { loadEntry } = await import("@/lib/registry");

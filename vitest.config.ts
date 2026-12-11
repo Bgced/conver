@@ -13,5 +13,11 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // Test registry/scan muat 68 tool lewat dynamic import. Di default 5s itu
+    // sering kelewatan bukan karena assertion gagal tapi karena beban I/O —
+    // hasilnya flaky (muncul random 1 dari N run). Naikin global sekali aja
+    // biar nggak disetel per test dan nggak ada yang keliru "testnya gagal".
+    testTimeout: 30000,
+    hookTimeout: 30000,
   },
 });
