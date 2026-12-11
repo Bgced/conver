@@ -6,8 +6,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
-import { Upload, Cpu, Download, ScanLine } from "lucide-react";
+import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { Upload, Cpu, Download, ScanLine, LayoutGrid } from "lucide-react";
 import { CATS } from "@/lib/registry/cats";
 import type { CatId } from "@/lib/registry/types";
 import { useI18n } from "@/lib/i18n";
@@ -48,6 +48,37 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
     desc: e.desc,
     cat: e.cat,
   }));
+
+  // —— Filter kategori ala chip (Semua / Atur PDF / Convert / dst) ——
+  // "all" = semua seksi kategori ditampilin (anchor #cat-x tetep ada semua).
+  const [catFilter, setCatFilter] = useState<CatId | "all">("all");
+
+  // Link footer/404 nyasar ke /#cat-x: buka chip kategori itu dulu, baru
+  // anchor-nya ke-scroll (setelah render elemennya jelas ketemu). Didengerin
+  // lewat "hashchange" juga biar jalan walau user udah nge-filter lalu klik link.
+  useEffect(() => {
+    const apply = () => {
+      const m = /^#cat-(.+)$/.exec(window.location.hash);
+      if (!m) return;
+      const found = CATS.find((c) => c.id === m[1]);
+      if (!found) return;
+      setCatFilter(found.id);
+      window.setTimeout(() => {
+        document.getElementById(`cat-${found.id}`)?.scrollIntoView({ block: "start" });
+      }, 60);
+    };
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
+  }, []);
+
+  const counts = useMemo(() => {
+    const map = new Map<CatId, number>();
+    for (const e of items) map.set(e.cat, (map.get(e.cat) ?? 0) + 1);
+    return map;
+  }, [items]);
+
+  const visibleCats = catFilter === "all" ? CATS : CATS.filter((c) => c.id === catFilter);
 
   return (
     <main className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6">
@@ -160,9 +191,51 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
         </div>
       </section>
 
-      {/* KATEGORI */}
+      {/* KATEGORI + CHIP FILTER */}
       <div id="alat" className="scroll-mt-24">
-      {CATS.map((cat) => {
+        <div className="mt-12 flex flex-wrap items-center gap-3">
+          <span
+            aria-hidden
+            className="edge-sm hard-sm grid h-10 w-10 -rotate-6 place-items-center rounded-xl bg-brand text-ink"
+          >
+            <LayoutGrid size={20} aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-xl font-extrabold text-text">{t("home.toolsTitle")}</h2>
+            <p className="text-sm font-semibold text-muted">{t("home.toolsSub")}</p>
+          </div>
+          <span className="edge-sm hard-sm ml-auto rounded-full px-3 py-1 font-mono text-xs font-black text-brand bg-ink">
+            {t("home.count", { n: items.length })}
+          </span>
+        </div>
+
+        {/* Chip filter kategori: Semua + 6 kategori. HP: digeser ke samping
+            (satu baris, tanpa scrollbar); desktop: wrap. Chip aktif = blok
+            gelap + aksen kuningan, sama pola sama tombol pemilih format hero. */}
+        <div
+          role="group"
+          aria-label={t("home.filterLabel")}
+          className="mt-4 flex flex-wrap gap-2"
+        >
+          <CatChip
+            active={catFilter === "all"}
+            onClick={() => setCatFilter("all")}
+            icon={LayoutGrid}
+            count={items.length}
+            label={t("home.all")}
+          />
+          {CATS.map((c) => (
+            <CatChip
+              key={c.id}
+              active={catFilter === c.id}
+              onClick={() => setCatFilter(catFilter === c.id ? "all" : c.id)}
+              icon={c.icon}
+              count={counts.get(c.id) ?? 0}
+              label={lang === "en" ? c.labelEn : c.label}
+            />
+          ))}
+        </div>
+      {visibleCats.map((cat) => {
         const list = items.filter((e) => e.cat === cat.id);
         if (list.length === 0) return null;
         return (
@@ -240,5 +313,44 @@ function Sticker({ children, tone }: { children: ReactNode; tone: string }) {
     >
       {children}
     </span>
+  );
+}
+
+/** Chip filter kategori ala dashboard modern: pil membulat, ikon + label +
+ *  jumlah tool. Aktif = blok ink gelap + teks kuningan; pasif = kartu terang. */
+function CatChip({
+  active,
+  onClick,
+  icon: Icon,
+  count,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
+  count: number;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[0.8rem] font-black transition-all sm:px-3.5 sm:py-2 sm:text-sm ${
+        active
+          ? "border-ink bg-ink text-brand shadow-[0_3px_0_0_var(--color-brand)]"
+          : "border-line bg-surface text-text hover:-translate-y-0.5 hover:border-brand active:translate-y-0"
+      }`}
+    >
+      <Icon size={15} aria-hidden />
+      <span className="whitespace-nowrap">{label}</span>
+      <span
+        className={`rounded-full px-1.5 py-0.5 text-[0.7rem] leading-none ${
+          active ? "bg-brand text-ink" : "bg-base-deep text-muted"
+        }`}
+      >
+        {count}
+      </span>
+    </button>
   );
 }
