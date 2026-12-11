@@ -159,7 +159,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="mt-12 scroll-mt-24 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
+      <section id="how" className="mt-12 scroll-mt-40 rounded-3xl border-2 border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <span
             aria-hidden
@@ -192,7 +192,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
       </section>
 
       {/* KATEGORI + CHIP FILTER */}
-      <div id="alat" className="scroll-mt-24">
+      <div id="alat" className="scroll-mt-40">
         <div className="mt-12 flex flex-wrap items-center gap-3">
           <span
             aria-hidden
@@ -242,7 +242,7 @@ export function Home({ entries }: { entries: HomeEntry[] }) {
           <section
             key={cat.id}
             id={`cat-${cat.id}`}
-            className="mt-12 scroll-mt-24 rounded-3xl border-[3px] p-4 sm:p-5"
+            className="mt-12 scroll-mt-40 rounded-3xl border-[3px] p-4 sm:p-5"
             style={{
               borderColor: `color-mix(in srgb, ${cat.accent} 50%, var(--color-ink))`,
               background: `color-mix(in srgb, ${cat.accent} 5%, var(--color-base))`,

@@ -100,7 +100,7 @@ export function PremiumSection() {
   return (
     <section
       id="premium"
-      className="mt-12 scroll-mt-24 rounded-3xl border-2 border-brand bg-surface p-5 sm:p-6"
+      className="mt-12 scroll-mt-40 rounded-3xl border-2 border-brand bg-surface p-5 sm:p-6"
       style={{ ["--accent" as string]: "var(--color-brand)" }}
     >
       <div className="flex flex-wrap items-center gap-3">
